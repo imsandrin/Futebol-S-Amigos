@@ -14,27 +14,21 @@
   --fundo2:#102d20;
   --painel:#183c2b;
   --card:#204a34;
-  --card2:#28583e;
   --verde:#21b65b;
   --verde-claro:#43d77b;
   --verde-brilho:#66ed98;
   --dourado:#d4a017;
   --vermelho:#c8102e;
-  --texto:#ffffff;
+  --texto:#fff;
   --texto2:#b8d5c2;
   --borda:rgba(102,237,152,.15);
 }
 
 *{box-sizing:border-box}
 
-html{
-  scroll-behavior:smooth;
-  scroll-padding-top:25px;
-}
-
 body{
   margin:0;
-  padding:18px 16px 110px;
+  padding:14px 14px 105px;
   font-family:Arial,sans-serif;
   background:
     radial-gradient(ellipse at top,#183c2b 0%,transparent 55%),
@@ -43,13 +37,11 @@ body{
   min-height:100vh;
 }
 
-button,input{
-  font-family:inherit;
-}
+button,input{font-family:inherit}
 
 .container{
   max-width:680px;
-  margin:18px auto;
+  margin:10px auto;
 }
 
 .topo{
@@ -82,40 +74,23 @@ button,input{
   color:var(--texto2);
   text-align:center;
   font-size:13px;
-  margin:5px 0 25px;
+  margin:5px 0 20px;
 }
 
-h1,h2,h3,p{
-  margin-top:0;
-}
-
-h1{
-  text-align:center;
-  font-size:25px;
-}
-
-h2{
-  font-size:21px;
-  margin-bottom:18px;
-}
-
-h3{
-  font-size:16px;
-  margin-bottom:14px;
-}
-
-p{
-  line-height:1.5;
-}
+h1,h2,h3,p{margin-top:0}
+h1{text-align:center;font-size:25px}
+h2{font-size:21px;margin-bottom:18px}
+h3{font-size:16px;margin-bottom:14px}
+p{line-height:1.5}
 
 #status{
   text-align:center;
   color:var(--texto2);
   font-size:13px;
-  margin-bottom:22px;
+  margin-bottom:18px;
 }
 
-.painel{
+.painel,.login-painel{
   background:rgba(24,60,43,.92);
   border:1px solid var(--borda);
   padding:22px;
@@ -124,14 +99,7 @@ p{
   box-shadow:0 12px 35px rgba(0,0,0,.16);
 }
 
-.login-painel{
-  background:rgba(24,60,43,.92);
-  border:1px solid var(--borda);
-  padding:25px 20px;
-  border-radius:22px;
-  margin-top:25px;
-  box-shadow:0 12px 35px rgba(0,0,0,.2);
-}
+.login-painel{padding:25px 20px;margin-top:25px}
 
 input{
   width:100%;
@@ -145,9 +113,7 @@ input{
   outline:none;
 }
 
-input:focus{
-  border:2px solid var(--verde);
-}
+input:focus{border:2px solid var(--verde)}
 
 button{
   width:100%;
@@ -163,18 +129,14 @@ button{
   transition:.2s;
 }
 
-button:active{
-  transform:scale(.98);
-}
+button:active{transform:scale(.98)}
 
 .secundario{
   background:#315c43;
   border:1px solid rgba(255,255,255,.08);
 }
 
-.perigo{
-  background:linear-gradient(135deg,#c8102e,#8e172a);
-}
+.perigo{background:linear-gradient(135deg,#c8102e,#8e172a)}
 
 .card{
   background:linear-gradient(145deg,var(--card),#1a3d2b);
@@ -183,7 +145,6 @@ button:active{
   margin:15px 0;
   border:1px solid var(--borda);
   overflow-wrap:anywhere;
-  scroll-margin-top:25px;
 }
 
 .card.destaque{
@@ -194,17 +155,10 @@ button:active{
   text-align:center;
 }
 
-.card h3{
-  color:#e9fff0;
-}
+.card h3{color:#e9fff0}
 
-.oculto{
-  display:none!important;
-}
-
-small{
-  color:var(--texto2);
-}
+.oculto{display:none!important}
+small{color:var(--texto2)}
 
 hr{
   border:0;
@@ -243,9 +197,7 @@ hr{
   letter-spacing:.5px;
 }
 
-.dourado{
-  color:#f0c44f;
-}
+.dourado{color:#f0c44f}
 
 .cabecalho-painel{
   display:flex;
@@ -278,47 +230,66 @@ hr{
   flex-shrink:0;
 }
 
+/* TELAS INDEPENDENTES */
+.aba-tela{
+  display:none;
+  animation:entrarTela .22s ease;
+}
+
+.aba-tela.ativa{display:block}
+
+@keyframes entrarTela{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.titulo-aba{
+  font-size:22px;
+  margin:10px 0 5px;
+}
+
+.descricao-aba{
+  color:var(--texto2);
+  font-size:13px;
+  margin-bottom:18px;
+}
+
+/* MENU INFERIOR */
 .menu-inferior{
   position:fixed;
   z-index:1000;
   bottom:0;
   left:0;
   width:100%;
-  padding:10px 8px calc(10px + env(safe-area-inset-bottom));
-  background:rgba(11,29,20,.96);
+  padding:9px 5px calc(9px + env(safe-area-inset-bottom));
+  background:rgba(11,29,20,.97);
   backdrop-filter:blur(18px);
   border-top:1px solid rgba(67,215,123,.18);
   display:flex;
   justify-content:space-around;
-  gap:4px;
+  gap:3px;
 }
 
 .menu-inferior button{
   flex:1;
-  max-width:110px;
+  max-width:120px;
   margin:0;
-  padding:9px 3px;
+  padding:8px 2px;
   background:transparent;
   color:#a7c4b1;
   border-radius:12px;
-  font-size:11px;
+  font-size:10px;
   display:flex;
   flex-direction:column;
   align-items:center;
-  gap:5px;
+  gap:4px;
 }
 
-.menu-inferior button span{
-  font-size:20px;
-}
+.menu-inferior button span{font-size:20px}
 
 .menu-inferior button.ativo{
   color:var(--verde-brilho);
   background:rgba(33,182,91,.13);
-}
-
-.menu-inferior button:active{
-  transform:scale(.96);
 }
 
 .rodape{
@@ -335,30 +306,14 @@ hr{
 }
 
 @media(max-width:480px){
-  body{
-    padding:12px 12px 105px;
-  }
-
-  .container{
-    margin:10px auto;
-  }
-
-  .painel{
-    padding:17px;
-    border-radius:19px;
-  }
-
-  .card{
-    padding:15px;
-  }
-
-  .nome-site{
-    font-size:18px;
-  }
-
-  .cabecalho-painel h2{
-    font-size:20px;
-  }
+  body{padding:10px 12px 100px}
+  .container{margin:8px auto}
+  .painel,.login-painel{padding:17px;border-radius:19px}
+  .card{padding:15px}
+  .nome-site{font-size:18px}
+  .cabecalho-painel h2{font-size:20px}
+  .menu-inferior button{font-size:9px}
+  .menu-inferior button span{font-size:19px}
 }
 </style>
 </head>
@@ -372,9 +327,9 @@ hr{
 </header>
 
 <p class="subtitulo">Nosso futebol, nossa resenha.</p>
-
 <p id="status">Entre na sua conta.</p>
 
+<!-- LOGIN -->
 <section id="login" class="login-painel">
   <div style="text-align:center;margin-bottom:20px">
     <span class="etiqueta">ÁREA DO JOGADOR</span>
@@ -390,6 +345,7 @@ hr{
   <button class="secundario" onclick="mostrarCadastro()">Criar minha conta</button>
 </section>
 
+<!-- CADASTRO -->
 <section id="cadastro" class="login-painel oculto">
   <h2 style="text-align:center">Criar conta</h2>
   <p style="text-align:center;color:var(--texto2);font-size:13px">
@@ -403,6 +359,7 @@ hr{
   <button class="secundario" onclick="mostrarLogin()">Voltar ao login</button>
 </section>
 
+<!-- PAINEL DO JOGADOR -->
 <section id="painelJogador" class="oculto">
 
   <div class="cabecalho-painel">
@@ -414,65 +371,107 @@ hr{
     <div class="icone-perfil">👤</div>
   </div>
 
-  <div class="card destaque" id="inicioJogador">
-    <span class="etiqueta">PRÓXIMA PARTIDA</span>
-    <h2 style="font-size:25px;margin:15px 0 5px">⚽ QUINTA-FEIRA</h2>
-    <h1 style="font-size:35px;margin:5px 0;color:var(--verde-brilho)">20h às 21h</h1>
-    <p style="color:var(--texto2);margin-bottom:10px">Lembrete às 18h</p>
-    <div id="lembreteJogador"></div>
-  </div>
+  <!-- ABA INÍCIO -->
+  <div id="inicioJogador" class="aba-tela ativa">
+    <h2 class="titulo-aba">Início</h2>
+    <p class="descricao-aba">Confira as informações do próximo jogo.</p>
 
-  <div class="card" id="presencaJogador">
-    <h3>⚽ Confirmar presença</h3>
-    <p style="color:var(--texto2);font-size:13px">
-      Confirme que você vai participar do próximo futebol.
-    </p>
-    <button onclick="confirmarPresenca()">✓ Vou participar</button>
-    <p id="resultadoPresenca"></p>
-  </div>
-
-  <div class="card" id="pagamentoJogador">
-    <h3>💰 Meu pagamento</h3>
-    <p style="color:var(--texto2)">Valor do futebol:</p>
-    <div class="pix-valor">R$ 10,00</div>
-
-    <hr>
-
-    <h3>💚 Pagar com Pix</h3>
-    <p>Beneficiário: <strong>Sandro V B Pereira</strong></p>
-
-    <p><small>Chave Pix aleatória:</small></p>
-    <div class="pix-chave" id="chavePix">
-      fd876311-3bf0-4c0b-9e1d-7d1d9e081cd0
+    <div class="card destaque">
+      <span class="etiqueta">PRÓXIMA PARTIDA</span>
+      <h2 style="font-size:25px;margin:15px 0 5px">⚽ QUINTA-FEIRA</h2>
+      <h1 style="font-size:35px;margin:5px 0;color:var(--verde-brilho)">20h às 21h</h1>
+      <p style="color:var(--texto2);margin-bottom:10px">Lembrete às 18h</p>
+      <div id="lembreteJogador"></div>
     </div>
 
-    <button onclick="copiarPix('chave')">📋 Copiar chave Pix</button>
-
-    <p><small>Pix Copia e Cola:</small></p>
-    <div class="pix-chave" id="codigoPix">
-      00020101021126580014br.gov.bcb.pix0136fd876311-3bf0-4c0b-9e1d-7d1d9e081cd0520400005303986540510.005802BR5918SANDRO V B PEREIRA6005BELEM62070503***6304F004
+    <div class="card">
+      <h3>📌 Informações</h3>
+      <p>Valor por jogador: <strong>R$ 10,00</strong></p>
+      <p>Dia do futebol: <strong>Quinta-feira</strong></p>
+      <p>Horário: <strong>20h às 21h</strong></p>
     </div>
-
-    <button onclick="copiarPix('codigo')">📋 Copiar Pix Copia e Cola</button>
-
-    <p style="text-align:center">
-      <small>Após copiar, abra o aplicativo do seu banco e realize o pagamento.</small>
-    </p>
-
-    <hr>
-
-    <h3>📄 Situação dos pagamentos</h3>
-    <div id="meusPagamentos"></div>
   </div>
 
-  <div class="card" id="avisosJogadorCard">
-    <h3>📢 Avisos</h3>
+  <!-- ABA PRESENÇA -->
+  <div id="presencaJogador" class="aba-tela">
+    <h2 class="titulo-aba">Presença</h2>
+    <p class="descricao-aba">Confirme sua participação no próximo futebol.</p>
+
+    <div class="card destaque">
+      <span class="etiqueta">QUINTA-FEIRA</span>
+      <h2 style="font-size:28px;color:var(--verde-brilho)">20h às 21h</h2>
+      <p style="color:var(--texto2)">Confirme sua presença no jogo.</p>
+      <button onclick="confirmarPresenca()">✓ Vou participar</button>
+      <p id="resultadoPresenca"></p>
+    </div>
+  </div>
+
+  <!-- ABA PAGAMENTOS -->
+  <div id="pagamentoJogador" class="aba-tela">
+    <h2 class="titulo-aba">Pagamentos</h2>
+    <p class="descricao-aba">Consulte o valor e os dados para pagamento.</p>
+
+    <div class="card">
+      <h3>💰 Valor do futebol</h3>
+      <div class="pix-valor">R$ 10,00</div>
+      <hr>
+
+      <h3>💚 Pagar com Pix</h3>
+      <p>Beneficiário: <strong>Sandro V B Pereira</strong></p>
+
+      <p><small>Chave Pix aleatória:</small></p>
+      <div class="pix-chave" id="chavePix">
+        fd876311-3bf0-4c0b-9e1d-7d1d9e081cd0
+      </div>
+      <button onclick="copiarPix('chave')">📋 Copiar chave Pix</button>
+
+      <p><small>Pix Copia e Cola:</small></p>
+      <div class="pix-chave" id="codigoPix">
+        00020101021126580014br.gov.bcb.pix0136fd876311-3bf0-4c0b-9e1d-7d1d9e081cd0520400005303986540510.005802BR5918SANDRO V B PEREIRA6005BELEM62070503***6304F004
+      </div>
+      <button onclick="copiarPix('codigo')">📋 Copiar Pix Copia e Cola</button>
+
+      <p style="text-align:center">
+        <small>Após copiar, abra o aplicativo do seu banco e realize o pagamento.</small>
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>📄 Situação dos pagamentos</h3>
+      <div id="meusPagamentos"></div>
+    </div>
+  </div>
+
+  <!-- ABA AVISOS -->
+  <div id="avisosJogadorCard" class="aba-tela">
+    <h2 class="titulo-aba">Avisos</h2>
+    <p class="descricao-aba">Fique por dentro dos comunicados do grupo.</p>
     <div id="avisosJogador"></div>
   </div>
 
-  <button class="perigo" onclick="sair()">Sair da conta</button>
+  <!-- ABA PERFIL -->
+  <div id="perfilJogador" class="aba-tela">
+    <h2 class="titulo-aba">Meu perfil</h2>
+    <p class="descricao-aba">Informações da sua conta.</p>
+
+    <div class="card">
+      <div class="icone-perfil" style="margin-bottom:15px">👤</div>
+      <small>NOME</small>
+      <h3 id="nomePerfil"></h3>
+      <hr>
+      <small>E-MAIL</small>
+      <p id="emailPerfil"></p>
+      <hr>
+      <small>TIPO DE CONTA</small>
+      <p>Jogador</p>
+    </div>
+
+    <button class="perigo" onclick="sair()">Sair da conta</button>
+  </div>
+
 </section>
 
+<!-- PAINEL ADMINISTRATIVO -->
 <section id="painelAdmin" class="oculto">
 
   <div class="cabecalho-painel">
@@ -484,85 +483,139 @@ hr{
     <div class="icone-perfil">🛡️</div>
   </div>
 
-  <div class="card destaque" id="inicioAdmin">
-    <span class="etiqueta">PRÓXIMA PARTIDA</span>
-    <h2 style="margin:15px 0">⚽ QUINTA-FEIRA</h2>
-    <h1 style="font-size:32px;color:var(--verde-brilho)">20h às 21h</h1>
-    <p style="color:var(--texto2)">Lembrete às 18h</p>
-    <div id="lembreteAdmin"></div>
+  <!-- ABA INÍCIO ADMIN -->
+  <div id="inicioAdmin" class="aba-tela ativa">
+    <h2 class="titulo-aba">Painel administrativo</h2>
+    <p class="descricao-aba">Resumo do Futebol Só Amigos.</p>
+
+    <div class="card destaque">
+      <span class="etiqueta">PRÓXIMA PARTIDA</span>
+      <h2 style="margin:15px 0">⚽ QUINTA-FEIRA</h2>
+      <h1 style="font-size:32px;color:var(--verde-brilho)">20h às 21h</h1>
+      <p style="color:var(--texto2)">Lembrete às 18h</p>
+      <div id="lembreteAdmin"></div>
+    </div>
+
+    <div class="card">
+      <h3>⚙️ Administração</h3>
+      <p>Use as abas inferiores para gerenciar jogadores, pagamentos, presenças e avisos.</p>
+    </div>
   </div>
 
-  <div class="card" id="jogadoresAdmin">
-    <h3>👥 Jogadores cadastrados</h3>
+  <!-- ABA JOGADORES ADMIN -->
+  <div id="jogadoresAdmin" class="aba-tela">
+    <h2 class="titulo-aba">Jogadores</h2>
+    <p class="descricao-aba">Jogadores cadastrados no sistema.</p>
     <div id="listaJogadores"></div>
   </div>
 
-  <div class="card" id="adicionarPagamentoAdmin">
-    <h3>💰 Adicionar pagamento</h3>
-    <input id="jogadorPagamento" placeholder="ID do jogador">
-    <input id="valorPagamento" type="number" step="0.01" value="10.00">
-    <button onclick="adicionarPagamento()">Adicionar pagamento</button>
+  <!-- ABA PAGAMENTOS ADMIN -->
+  <div id="pagamentosAdmin" class="aba-tela">
+    <h2 class="titulo-aba">Pagamentos</h2>
+    <p class="descricao-aba">Adicione pagamentos e atualize a situação.</p>
+
+    <div class="card">
+      <h3>➕ Adicionar pagamento</h3>
+      <input id="jogadorPagamento" placeholder="ID do jogador">
+      <input id="valorPagamento" type="number" step="0.01" value="10.00">
+      <button onclick="adicionarPagamento()">Adicionar pagamento</button>
+    </div>
+
+    <div class="card">
+      <h3>📄 Gerenciar pagamentos</h3>
+      <div id="listaPagamentos"></div>
+    </div>
   </div>
 
-  <div class="card" id="pagamentosAdmin">
-    <h3>📄 Gerenciar pagamentos</h3>
-    <div id="listaPagamentos"></div>
-  </div>
-
-  <div class="card" id="avisosAdmin">
-    <h3>📢 Publicar aviso</h3>
-    <input id="tituloAviso" placeholder="Título do aviso">
-    <input id="mensagemAviso" placeholder="Mensagem">
-    <button onclick="publicarAviso()">Publicar aviso</button>
-  </div>
-
-  <div class="card" id="presencasAdmin">
-    <h3>👥 Presenças confirmadas</h3>
+  <!-- ABA PRESENÇAS ADMIN -->
+  <div id="presencasAdmin" class="aba-tela">
+    <h2 class="titulo-aba">Presenças</h2>
+    <p class="descricao-aba">Consulte quem confirmou participação.</p>
     <div id="listaPresencas"></div>
   </div>
 
-  <div class="card" id="avisosPublicadosAdmin">
-    <h3>📢 Avisos publicados</h3>
-    <div id="listaAvisosAdmin"></div>
+  <!-- ABA AVISOS ADMIN -->
+  <div id="avisosAdmin" class="aba-tela">
+    <h2 class="titulo-aba">Avisos</h2>
+    <p class="descricao-aba">Publique comunicados para os jogadores.</p>
+
+    <div class="card">
+      <h3>📢 Publicar aviso</h3>
+      <input id="tituloAviso" placeholder="Título do aviso">
+      <input id="mensagemAviso" placeholder="Mensagem">
+      <button onclick="publicarAviso()">Publicar aviso</button>
+    </div>
+
+    <div class="card">
+      <h3>📋 Avisos publicados</h3>
+      <div id="listaAvisosAdmin"></div>
+    </div>
   </div>
 
-  <button class="perigo" onclick="sair()">Sair da conta</button>
+  <!-- ABA PERFIL ADMIN -->
+  <div id="perfilAdmin" class="aba-tela">
+    <h2 class="titulo-aba">Meu perfil</h2>
+    <p class="descricao-aba">Informações da conta administrativa.</p>
+
+    <div class="card">
+      <div class="icone-perfil" style="margin-bottom:15px">🛡️</div>
+      <small>NOME</small>
+      <h3 id="nomePerfilAdmin"></h3>
+      <hr>
+      <small>E-MAIL</small>
+      <p id="emailPerfilAdmin"></p>
+      <hr>
+      <small>TIPO DE CONTA</small>
+      <p class="dourado">Administrador</p>
+    </div>
+
+    <button class="perigo" onclick="sair()">Sair da conta</button>
+  </div>
+
 </section>
 
+<!-- MENU DO JOGADOR -->
 <nav id="menuJogador" class="menu-inferior oculto">
-  <button class="ativo" onclick="irPara('inicioJogador',this)">
+  <button class="ativo" onclick="mostrarAba('jogador','inicioJogador',this)">
     <span>🏠</span>Início
   </button>
-  <button onclick="irPara('presencaJogador',this)">
+  <button onclick="mostrarAba('jogador','presencaJogador',this)">
     <span>⚽</span>Presença
   </button>
-  <button onclick="irPara('pagamentoJogador',this)">
+  <button onclick="mostrarAba('jogador','pagamentoJogador',this)">
     <span>💰</span>Pagamentos
   </button>
-  <button onclick="irPara('avisosJogadorCard',this)">
+  <button onclick="mostrarAba('jogador','avisosJogadorCard',this)">
     <span>📢</span>Avisos
   </button>
+  <button onclick="mostrarAba('jogador','perfilJogador',this)">
+    <span>👤</span>Perfil
+  </button>
 </nav>
 
+<!-- MENU ADMIN -->
 <nav id="menuAdmin" class="menu-inferior oculto">
-  <button class="ativo" onclick="irPara('inicioAdmin',this)">
+  <button class="ativo" onclick="mostrarAba('admin','inicioAdmin',this)">
     <span>🏠</span>Início
   </button>
-  <button onclick="irPara('jogadoresAdmin',this)">
+  <button onclick="mostrarAba('admin','jogadoresAdmin',this)">
     <span>👥</span>Jogadores
   </button>
-  <button onclick="irPara('pagamentosAdmin',this)">
+  <button onclick="mostrarAba('admin','pagamentosAdmin',this)">
     <span>💰</span>Pagamentos
   </button>
-  <button onclick="irPara('presencasAdmin',this)">
+  <button onclick="mostrarAba('admin','presencasAdmin',this)">
     <span>⚽</span>Presenças
+  </button>
+  <button onclick="mostrarAba('admin','avisosAdmin',this)">
+    <span>📢</span>Avisos
+  </button>
+  <button onclick="mostrarAba('admin','perfilAdmin',this)">
+    <span>👤</span>Perfil
   </button>
 </nav>
 
-<div class="rodape">
-  FUTEBOL SÓ AMIGOS © 2026
-</div>
-
+<div class="rodape">FUTEBOL SÓ AMIGOS © 2026</div>
 </div>
 
 <script>
@@ -574,38 +627,9 @@ const banco = window.supabase.createClient(
   SUPABASE_ANON_KEY
 );
 
-// DADOS PIX
 const CHAVE_PIX = "fd876311-3bf0-4c0b-9e1d-7d1d9e081cd0";
 
 const CODIGO_PIX = "00020101021126580014br.gov.bcb.pix0136fd876311-3bf0-4c0b-9e1d-7d1d9e081cd0520400005303986540510.005802BR5918SANDRO V B PEREIRA6005BELEM62070503***6304F004";
-
-// COPIAR PIX
-async function copiarPix(tipo){
-  const texto = tipo === "chave" ? CHAVE_PIX : CODIGO_PIX;
-
-  try{
-    await navigator.clipboard.writeText(texto);
-    alert(tipo === "chave"
-      ? "Chave Pix copiada!"
-      : "Código Pix copiado!");
-  }catch(error){
-    const campo = document.createElement("textarea");
-    campo.value = texto;
-    campo.style.position = "fixed";
-    campo.style.opacity = "0";
-    document.body.appendChild(campo);
-    campo.select();
-
-    const sucesso = document.execCommand("copy");
-    campo.remove();
-
-    if(sucesso){
-      alert("Pix copiado!");
-    }else{
-      alert("Não foi possível copiar. Selecione e copie manualmente.");
-    }
-  }
-}
 
 let usuarioAtual = null;
 let perfilAtual = null;
@@ -633,23 +657,35 @@ function mostrarCadastro(){
   document.getElementById("cadastro").classList.remove("oculto");
 }
 
-function irPara(id,botao){
+/* TROCA DE ABAS INDEPENDENTES */
+function mostrarAba(tipo,id,botao){
+  const prefixo = tipo === "admin" ? "Admin" : "Jogador";
+
+  const painel = document.getElementById(
+    tipo === "admin" ? "painelAdmin" : "painelJogador"
+  );
+
+  painel.querySelectorAll(".aba-tela").forEach(tela=>{
+    tela.classList.remove("ativa");
+  });
+
   const destino = document.getElementById(id);
 
   if(!destino) return;
 
-  destino.scrollIntoView({
-    behavior:"smooth",
-    block:"start"
-  });
+  destino.classList.add("ativa");
 
-  const menu = botao.closest(".menu-inferior");
+  const menu = document.getElementById(
+    tipo === "admin" ? "menuAdmin" : "menuJogador"
+  );
 
   menu.querySelectorAll("button").forEach(b=>{
     b.classList.remove("ativo");
   });
 
-  botao.classList.add("ativo");
+  if(botao) botao.classList.add("ativo");
+
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
 function escapar(valor){
@@ -662,11 +698,41 @@ function escapar(valor){
   })[c]);
 }
 
+/* COPIAR PIX */
+async function copiarPix(tipo){
+  const texto = tipo === "chave" ? CHAVE_PIX : CODIGO_PIX;
+
+  try{
+    await navigator.clipboard.writeText(texto);
+    alert(tipo === "chave"
+      ? "Chave Pix copiada!"
+      : "Código Pix copiado!");
+  }catch(error){
+    const campo = document.createElement("textarea");
+    campo.value = texto;
+    campo.style.position = "fixed";
+    campo.style.opacity = "0";
+    document.body.appendChild(campo);
+    campo.select();
+
+    const sucesso = document.execCommand("copy");
+    campo.remove();
+
+    if(sucesso){
+      alert("Pix copiado!");
+    }else{
+      alert("Não foi possível copiar. Selecione e copie manualmente.");
+    }
+  }
+}
+
+/* LOGIN */
 async function entrar(){
   const email = document.getElementById("emailLogin").value.trim();
   const senha = document.getElementById("senhaLogin").value;
 
-  if(!email || !senha) return alert("Preencha e-mail e senha.");
+  if(!email || !senha)
+    return alert("Preencha e-mail e senha.");
 
   const {data,error} = await banco.auth.signInWithPassword({
     email,
@@ -679,6 +745,7 @@ async function entrar(){
   await carregarPainel();
 }
 
+/* CADASTRO */
 async function cadastrar(){
   const nome = document.getElementById("nomeCadastro").value.trim();
   const email = document.getElementById("emailCadastro").value.trim();
@@ -718,6 +785,7 @@ async function cadastrar(){
   await carregarPainel();
 }
 
+/* CARREGAR PAINEL */
 async function carregarPainel(){
   esconderTelas();
 
@@ -744,6 +812,13 @@ async function carregarPainel(){
     document.getElementById("boasVindasAdmin").textContent =
       "Olá, "+data.nome+"!";
 
+    document.getElementById("nomePerfilAdmin").textContent = data.nome;
+    document.getElementById("emailPerfilAdmin").textContent =
+      usuarioAtual.email || "Não disponível";
+
+    mostrarAba("admin","inicioAdmin",
+      document.querySelector("#menuAdmin button"));
+
     await carregarAdmin();
   }else{
     document.getElementById("painelJogador").classList.remove("oculto");
@@ -751,6 +826,13 @@ async function carregarPainel(){
 
     document.getElementById("boasVindas").textContent =
       "Olá, "+data.nome+"!";
+
+    document.getElementById("nomePerfil").textContent = data.nome;
+    document.getElementById("emailPerfil").textContent =
+      usuarioAtual.email || "Não disponível";
+
+    mostrarAba("jogador","inicioJogador",
+      document.querySelector("#menuJogador button"));
 
     await carregarJogador();
   }
@@ -760,6 +842,7 @@ async function carregarPainel(){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
+/* DATA DO PRÓXIMO JOGO */
 function proximaQuinta(){
   const agora = new Date();
   const jogo = new Date(agora);
@@ -797,6 +880,7 @@ function atualizarLembrete(){
   });
 }
 
+/* CONFIRMAR PRESENÇA */
 async function confirmarPresenca(){
   const hoje = new Date();
   const dataJogo = hoje.getFullYear()+"-"+
@@ -828,6 +912,7 @@ async function confirmarPresenca(){
   alert("Presença confirmada!");
 }
 
+/* CARREGAR DADOS DO JOGADOR */
 async function carregarJogador(){
   const {data:pagamentos,error:erroPagamentos} = await banco
     .from("pagamentos")
@@ -862,9 +947,9 @@ async function carregarJogador(){
     `).join("") : "Nenhum aviso publicado.";
 }
 
+/* CARREGAR DADOS DO ADMIN */
 async function carregarAdmin(){
 
-  // CARREGAR JOGADORES
   const {data:jogadores,error:erroJogadores} = await banco
     .from("profiles")
     .select("id,nome,is_admin")
@@ -882,7 +967,6 @@ async function carregarAdmin(){
       </div>
     `).join("") : "Nenhum jogador cadastrado.";
 
-  // CARREGAR PAGAMENTOS
   const {data:pagamentos,error:erroPagamentos} = await banco
     .from("pagamentos")
     .select("id,jogador_id,valor,pago,profiles(nome)")
@@ -904,7 +988,6 @@ async function carregarAdmin(){
       </div>
     `).join("") : "Nenhum pagamento cadastrado.";
 
-  // CARREGAR PRESENÇAS
   const {data:presencas,error:erroPresencas} = await banco
     .from("presencas")
     .select("id,jogador_id,data_jogo,confirmado")
@@ -928,7 +1011,6 @@ async function carregarAdmin(){
       `;
     }).join("") : "Nenhuma presença registrada.";
 
-  // CARREGAR AVISOS
   const {data:avisos,error:erroAvisos} = await banco
     .from("avisos")
     .select("*")
@@ -944,6 +1026,7 @@ async function carregarAdmin(){
     `).join("") : "Nenhum aviso publicado.";
 }
 
+/* ADICIONAR PAGAMENTO */
 async function adicionarPagamento(){
   const jogadorId = document.getElementById("jogadorPagamento").value.trim();
   const valor = Number(document.getElementById("valorPagamento").value);
@@ -966,6 +1049,7 @@ async function adicionarPagamento(){
   await carregarAdmin();
 }
 
+/* ALTERAR SITUAÇÃO DO PAGAMENTO */
 async function alternarPagamento(id,pago){
   const {error} = await banco
     .from("pagamentos")
@@ -977,6 +1061,7 @@ async function alternarPagamento(id,pago){
   await carregarAdmin();
 }
 
+/* PUBLICAR AVISO */
 async function publicarAviso(){
   const titulo = document.getElementById("tituloAviso").value.trim();
   const mensagemAviso = document.getElementById("mensagemAviso").value.trim();
@@ -998,6 +1083,7 @@ async function publicarAviso(){
   await carregarAdmin();
 }
 
+/* SAIR */
 async function sair(){
   await banco.auth.signOut();
 
@@ -1011,6 +1097,7 @@ async function sair(){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
+/* INICIAR */
 async function iniciar(){
   const {data} = await banco.auth.getSession();
 
