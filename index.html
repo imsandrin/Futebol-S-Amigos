@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Futebol Só Amigos</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0b6e2e;
+      color: white;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    button {
+      font-size: 20px;
+      padding: 14px 28px;
+      border: none;
+      border-radius: 10px;
+      background: white;
+      color: #0b6e2e;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>⚽ Futebol Só Amigos</h1>
+  <p>Bora confirmar presença?</p>
+  <button onclick="confirmar()">Eu vou!</button>
+  <p id="mensagem"></p>
+
+  <script>
+    function confirmar() {
+      document.getElementById('mensagem').innerText = 'Presença confirmada! 🎉';
+    }
+  </script>
+</body>
+</html>
