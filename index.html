@@ -2,94 +2,1029 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Futebol dos Só Amigos</title>
-  <style>
-    * { box-sizing: border-box; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102d20">
+<title>Futebol Só Amigos</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: Arial, sans-serif;
-      color: white;
-      text-align: center;
-      padding: 30px 20px;
-      background:
-        radial-gradient(circle at 50% 50%, transparent 0 60px, rgba(255,255,255,0.55) 60px 64px, transparent 64px),
-        linear-gradient(rgba(255,255,255,0.55), rgba(255,255,255,0.55)) center / 100% 4px no-repeat,
-        repeating-linear-gradient(0deg, #1b8f3a 0 70px, #167a31 70px 140px);
-      background-attachment: fixed;
-    }
+<style>
+:root{
+  --fundo:#0b1d14;
+  --fundo2:#102d20;
+  --painel:#183c2b;
+  --card:#204a34;
+  --card2:#28583e;
+  --verde:#21b65b;
+  --verde-claro:#43d77b;
+  --verde-brilho:#66ed98;
+  --dourado:#d4a017;
+  --vermelho:#c8102e;
+  --texto:#ffffff;
+  --texto2:#b8d5c2;
+  --borda:rgba(102,237,152,.15);
+}
 
-    .logo {
-      width: 220px;
-      max-width: 70%;
-      border-radius: 50%;
-      box-shadow: 0 8px 25px rgba(0,0,0,0.5);
-    }
+*{box-sizing:border-box}
 
-    h1 {
-      margin: 20px 0 5px;
-      font-size: 30px;
-      text-shadow: 2px 2px 6px rgba(0,0,0,0.6);
-    }
+html{
+  scroll-behavior:smooth;
+  scroll-padding-top:25px;
+}
 
-    .dia {
-      display: inline-block;
-      background: #c8102e;
-      padding: 6px 16px;
-      border-radius: 20px;
-      font-weight: bold;
-      margin-bottom: 25px;
-    }
+body{
+  margin:0;
+  padding:18px 16px 110px;
+  font-family:Arial,sans-serif;
+  background:
+    radial-gradient(ellipse at top,#183c2b 0%,transparent 55%),
+    var(--fundo);
+  color:var(--texto);
+  min-height:100vh;
+}
 
-    .caixa {
-      background: rgba(0,0,0,0.45);
-      border: 2px solid #d4a017;
-      border-radius: 16px;
-      padding: 25px 20px;
-      max-width: 360px;
-      margin: 0 auto;
-    }
+button,input{
+  font-family:inherit;
+}
 
-    button {
-      font-size: 22px;
-      padding: 14px 34px;
-      border: none;
-      border-radius: 12px;
-      background: #d4a017;
-      color: #3a0a0a;
-      font-weight: bold;
-    }
+.container{
+  max-width:680px;
+  margin:18px auto;
+}
 
-    #mensagem {
-      font-size: 20px;
-      margin-top: 18px;
-      min-height: 28px;
-    }
-  </style>
+.topo{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  margin:15px 0 8px;
+}
+
+.logo{
+  width:48px;
+  height:48px;
+  border-radius:15px;
+  background:linear-gradient(145deg,var(--verde),#126c35);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:25px;
+  box-shadow:0 5px 20px rgba(33,182,91,.25);
+}
+
+.nome-site{
+  font-size:20px;
+  font-weight:900;
+  letter-spacing:.4px;
+}
+
+.subtitulo{
+  color:var(--texto2);
+  text-align:center;
+  font-size:13px;
+  margin:5px 0 25px;
+}
+
+h1,h2,h3,p{
+  margin-top:0;
+}
+
+h1{
+  text-align:center;
+  font-size:25px;
+}
+
+h2{
+  font-size:21px;
+  margin-bottom:18px;
+}
+
+h3{
+  font-size:16px;
+  margin-bottom:14px;
+}
+
+p{
+  line-height:1.5;
+}
+
+#status{
+  text-align:center;
+  color:var(--texto2);
+  font-size:13px;
+  margin-bottom:22px;
+}
+
+.painel{
+  background:rgba(24,60,43,.92);
+  border:1px solid var(--borda);
+  padding:22px;
+  border-radius:22px;
+  margin:15px 0;
+  box-shadow:0 12px 35px rgba(0,0,0,.16);
+}
+
+.login-painel{
+  background:rgba(24,60,43,.92);
+  border:1px solid var(--borda);
+  padding:25px 20px;
+  border-radius:22px;
+  margin-top:25px;
+  box-shadow:0 12px 35px rgba(0,0,0,.2);
+}
+
+input{
+  width:100%;
+  padding:15px;
+  margin:8px 0;
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:12px;
+  font-size:15px;
+  background:#f4f7f5;
+  color:#111;
+  outline:none;
+}
+
+input:focus{
+  border:2px solid var(--verde);
+}
+
+button{
+  width:100%;
+  padding:14px;
+  margin:7px 0;
+  border:0;
+  border-radius:12px;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+  background:linear-gradient(135deg,var(--verde),#168a43);
+  color:white;
+  transition:.2s;
+}
+
+button:active{
+  transform:scale(.98);
+}
+
+.secundario{
+  background:#315c43;
+  border:1px solid rgba(255,255,255,.08);
+}
+
+.perigo{
+  background:linear-gradient(135deg,#c8102e,#8e172a);
+}
+
+.card{
+  background:linear-gradient(145deg,var(--card),#1a3d2b);
+  padding:18px;
+  border-radius:17px;
+  margin:15px 0;
+  border:1px solid var(--borda);
+  overflow-wrap:anywhere;
+  scroll-margin-top:25px;
+}
+
+.card.destaque{
+  background:
+    radial-gradient(circle at top right,rgba(67,215,123,.15),transparent 55%),
+    linear-gradient(145deg,#245139,#183c2b);
+  border:1px solid rgba(67,215,123,.4);
+  text-align:center;
+}
+
+.card h3{
+  color:#e9fff0;
+}
+
+.oculto{
+  display:none!important;
+}
+
+small{
+  color:var(--texto2);
+}
+
+hr{
+  border:0;
+  border-top:1px solid rgba(255,255,255,.12);
+  margin:18px 0;
+}
+
+.pix-chave{
+  background:#102d20;
+  padding:14px;
+  border-radius:12px;
+  text-align:center;
+  overflow-wrap:anywhere;
+  font-size:13px;
+  margin:10px 0;
+  border:1px solid var(--borda);
+  color:#eaffef;
+}
+
+.pix-valor{
+  color:var(--verde-brilho);
+  font-size:30px;
+  font-weight:900;
+  text-align:center;
+  margin:12px 0;
+}
+
+.etiqueta{
+  display:inline-block;
+  padding:7px 12px;
+  border-radius:30px;
+  background:rgba(33,182,91,.14);
+  color:var(--verde-brilho);
+  font-size:11px;
+  font-weight:bold;
+  letter-spacing:.5px;
+}
+
+.dourado{
+  color:#f0c44f;
+}
+
+.cabecalho-painel{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin:15px 0 20px;
+}
+
+.cabecalho-painel h2{
+  margin:0;
+  font-size:23px;
+}
+
+.cabecalho-painel small{
+  display:block;
+  margin-top:5px;
+}
+
+.icone-perfil{
+  width:48px;
+  height:48px;
+  border-radius:15px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#28583e;
+  border:1px solid var(--borda);
+  font-size:22px;
+  flex-shrink:0;
+}
+
+.menu-inferior{
+  position:fixed;
+  z-index:1000;
+  bottom:0;
+  left:0;
+  width:100%;
+  padding:10px 8px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(11,29,20,.96);
+  backdrop-filter:blur(18px);
+  border-top:1px solid rgba(67,215,123,.18);
+  display:flex;
+  justify-content:space-around;
+  gap:4px;
+}
+
+.menu-inferior button{
+  flex:1;
+  max-width:110px;
+  margin:0;
+  padding:9px 3px;
+  background:transparent;
+  color:#a7c4b1;
+  border-radius:12px;
+  font-size:11px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+}
+
+.menu-inferior button span{
+  font-size:20px;
+}
+
+.menu-inferior button.ativo{
+  color:var(--verde-brilho);
+  background:rgba(33,182,91,.13);
+}
+
+.menu-inferior button:active{
+  transform:scale(.96);
+}
+
+.rodape{
+  text-align:center;
+  color:#789786;
+  font-size:11px;
+  margin:25px 0;
+}
+
+.lista-vazia{
+  color:var(--texto2);
+  font-size:13px;
+  padding:8px 0;
+}
+
+@media(max-width:480px){
+  body{
+    padding:12px 12px 105px;
+  }
+
+  .container{
+    margin:10px auto;
+  }
+
+  .painel{
+    padding:17px;
+    border-radius:19px;
+  }
+
+  .card{
+    padding:15px;
+  }
+
+  .nome-site{
+    font-size:18px;
+  }
+
+  .cabecalho-painel h2{
+    font-size:20px;
+  }
+}
+</style>
 </head>
 
 <body>
-  <img class="logo" src="logo.jpg" alt="Logo Só Amigos Futebol Clube">
+<div class="container">
 
-  <h1>Futebol dos Só Amigos</h1>
+<header class="topo">
+  <div class="logo">⚽</div>
+  <div class="nome-site">FUTEBOL SÓ AMIGOS</div>
+</header>
 
-  <div class="dia">Toda quinta-feira</div>
+<p class="subtitulo">Nosso futebol, nossa resenha.</p>
 
-  <div class="caixa">
-    <p>Bora confirmar presença?</p>
+<p id="status">Entre na sua conta.</p>
 
-    <button onclick="confirmar()">Eu vou!</button>
-
-    <p id="mensagem"></p>
+<section id="login" class="login-painel">
+  <div style="text-align:center;margin-bottom:20px">
+    <span class="etiqueta">ÁREA DO JOGADOR</span>
+    <h2 style="margin-top:15px">Bem-vindo!</h2>
+    <p style="color:var(--texto2);font-size:13px">
+      Entre para acompanhar os jogos e pagamentos.
+    </p>
   </div>
 
-  <script>
-    function confirmar() {
-      document.getElementById('mensagem').innerText = 'Presença confirmada! ⚽';
+  <input id="emailLogin" type="email" placeholder="Seu e-mail">
+  <input id="senhaLogin" type="password" placeholder="Sua senha">
+  <button onclick="entrar()">Entrar na conta</button>
+  <button class="secundario" onclick="mostrarCadastro()">Criar minha conta</button>
+</section>
+
+<section id="cadastro" class="login-painel oculto">
+  <h2 style="text-align:center">Criar conta</h2>
+  <p style="text-align:center;color:var(--texto2);font-size:13px">
+    Faça seu cadastro para participar.
+  </p>
+
+  <input id="nomeCadastro" placeholder="Seu nome">
+  <input id="emailCadastro" type="email" placeholder="Seu e-mail">
+  <input id="senhaCadastro" type="password" placeholder="Crie uma senha">
+  <button onclick="cadastrar()">Cadastrar</button>
+  <button class="secundario" onclick="mostrarLogin()">Voltar ao login</button>
+</section>
+
+<section id="painelJogador" class="oculto">
+
+  <div class="cabecalho-painel">
+    <div>
+      <small>ÁREA DO JOGADOR</small>
+      <h2 id="boasVindas"></h2>
+      <span class="etiqueta">● CONECTADO</span>
+    </div>
+    <div class="icone-perfil">👤</div>
+  </div>
+
+  <div class="card destaque" id="inicioJogador">
+    <span class="etiqueta">PRÓXIMA PARTIDA</span>
+    <h2 style="font-size:25px;margin:15px 0 5px">⚽ QUINTA-FEIRA</h2>
+    <h1 style="font-size:35px;margin:5px 0;color:var(--verde-brilho)">20h às 21h</h1>
+    <p style="color:var(--texto2);margin-bottom:10px">Lembrete às 18h</p>
+    <div id="lembreteJogador"></div>
+  </div>
+
+  <div class="card" id="presencaJogador">
+    <h3>⚽ Confirmar presença</h3>
+    <p style="color:var(--texto2);font-size:13px">
+      Confirme que você vai participar do próximo futebol.
+    </p>
+    <button onclick="confirmarPresenca()">✓ Vou participar</button>
+    <p id="resultadoPresenca"></p>
+  </div>
+
+  <div class="card" id="pagamentoJogador">
+    <h3>💰 Meu pagamento</h3>
+    <p style="color:var(--texto2)">Valor do futebol:</p>
+    <div class="pix-valor">R$ 10,00</div>
+
+    <hr>
+
+    <h3>💚 Pagar com Pix</h3>
+    <p>Beneficiário: <strong>Sandro V B Pereira</strong></p>
+
+    <p><small>Chave Pix aleatória:</small></p>
+    <div class="pix-chave" id="chavePix">
+      fd876311-3bf0-4c0b-9e1d-7d1d9e081cd0
+    </div>
+
+    <button onclick="copiarPix('chave')">📋 Copiar chave Pix</button>
+
+    <p><small>Pix Copia e Cola:</small></p>
+    <div class="pix-chave" id="codigoPix">
+      00020101021126580014br.gov.bcb.pix0136fd876311-3bf0-4c0b-9e1d-7d1d9e081cd0520400005303986540510.005802BR5918SANDRO V B PEREIRA6005BELEM62070503***6304F004
+    </div>
+
+    <button onclick="copiarPix('codigo')">📋 Copiar Pix Copia e Cola</button>
+
+    <p style="text-align:center">
+      <small>Após copiar, abra o aplicativo do seu banco e realize o pagamento.</small>
+    </p>
+
+    <hr>
+
+    <h3>📄 Situação dos pagamentos</h3>
+    <div id="meusPagamentos"></div>
+  </div>
+
+  <div class="card" id="avisosJogadorCard">
+    <h3>📢 Avisos</h3>
+    <div id="avisosJogador"></div>
+  </div>
+
+  <button class="perigo" onclick="sair()">Sair da conta</button>
+</section>
+
+<section id="painelAdmin" class="oculto">
+
+  <div class="cabecalho-painel">
+    <div>
+      <small>PAINEL ADMINISTRATIVO</small>
+      <h2 id="boasVindasAdmin"></h2>
+      <span class="etiqueta dourado">★ ADMINISTRADOR</span>
+    </div>
+    <div class="icone-perfil">🛡️</div>
+  </div>
+
+  <div class="card destaque" id="inicioAdmin">
+    <span class="etiqueta">PRÓXIMA PARTIDA</span>
+    <h2 style="margin:15px 0">⚽ QUINTA-FEIRA</h2>
+    <h1 style="font-size:32px;color:var(--verde-brilho)">20h às 21h</h1>
+    <p style="color:var(--texto2)">Lembrete às 18h</p>
+    <div id="lembreteAdmin"></div>
+  </div>
+
+  <div class="card" id="jogadoresAdmin">
+    <h3>👥 Jogadores cadastrados</h3>
+    <div id="listaJogadores"></div>
+  </div>
+
+  <div class="card" id="adicionarPagamentoAdmin">
+    <h3>💰 Adicionar pagamento</h3>
+    <input id="jogadorPagamento" placeholder="ID do jogador">
+    <input id="valorPagamento" type="number" step="0.01" value="10.00">
+    <button onclick="adicionarPagamento()">Adicionar pagamento</button>
+  </div>
+
+  <div class="card" id="pagamentosAdmin">
+    <h3>📄 Gerenciar pagamentos</h3>
+    <div id="listaPagamentos"></div>
+  </div>
+
+  <div class="card" id="avisosAdmin">
+    <h3>📢 Publicar aviso</h3>
+    <input id="tituloAviso" placeholder="Título do aviso">
+    <input id="mensagemAviso" placeholder="Mensagem">
+    <button onclick="publicarAviso()">Publicar aviso</button>
+  </div>
+
+  <div class="card" id="presencasAdmin">
+    <h3>👥 Presenças confirmadas</h3>
+    <div id="listaPresencas"></div>
+  </div>
+
+  <div class="card" id="avisosPublicadosAdmin">
+    <h3>📢 Avisos publicados</h3>
+    <div id="listaAvisosAdmin"></div>
+  </div>
+
+  <button class="perigo" onclick="sair()">Sair da conta</button>
+</section>
+
+<nav id="menuJogador" class="menu-inferior oculto">
+  <button class="ativo" onclick="irPara('inicioJogador',this)">
+    <span>🏠</span>Início
+  </button>
+  <button onclick="irPara('presencaJogador',this)">
+    <span>⚽</span>Presença
+  </button>
+  <button onclick="irPara('pagamentoJogador',this)">
+    <span>💰</span>Pagamentos
+  </button>
+  <button onclick="irPara('avisosJogadorCard',this)">
+    <span>📢</span>Avisos
+  </button>
+</nav>
+
+<nav id="menuAdmin" class="menu-inferior oculto">
+  <button class="ativo" onclick="irPara('inicioAdmin',this)">
+    <span>🏠</span>Início
+  </button>
+  <button onclick="irPara('jogadoresAdmin',this)">
+    <span>👥</span>Jogadores
+  </button>
+  <button onclick="irPara('pagamentosAdmin',this)">
+    <span>💰</span>Pagamentos
+  </button>
+  <button onclick="irPara('presencasAdmin',this)">
+    <span>⚽</span>Presenças
+  </button>
+</nav>
+
+<div class="rodape">
+  FUTEBOL SÓ AMIGOS © 2026
+</div>
+
+</div>
+
+<script>
+const SUPABASE_URL = "https://vwkrosetbxbggprlqgrp.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_5nt9MIeDHMSjxoxPCrC2wA_9dJ8o5ha";
+
+const banco = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+// DADOS PIX
+const CHAVE_PIX = "fd876311-3bf0-4c0b-9e1d-7d1d9e081cd0";
+
+const CODIGO_PIX = "00020101021126580014br.gov.bcb.pix0136fd876311-3bf0-4c0b-9e1d-7d1d9e081cd0520400005303986540510.005802BR5918SANDRO V B PEREIRA6005BELEM62070503***6304F004";
+
+// COPIAR PIX
+async function copiarPix(tipo){
+  const texto = tipo === "chave" ? CHAVE_PIX : CODIGO_PIX;
+
+  try{
+    await navigator.clipboard.writeText(texto);
+    alert(tipo === "chave"
+      ? "Chave Pix copiada!"
+      : "Código Pix copiado!");
+  }catch(error){
+    const campo = document.createElement("textarea");
+    campo.value = texto;
+    campo.style.position = "fixed";
+    campo.style.opacity = "0";
+    document.body.appendChild(campo);
+    campo.select();
+
+    const sucesso = document.execCommand("copy");
+    campo.remove();
+
+    if(sucesso){
+      alert("Pix copiado!");
+    }else{
+      alert("Não foi possível copiar. Selecione e copie manualmente.");
     }
-  </script>
+  }
+}
+
+let usuarioAtual = null;
+let perfilAtual = null;
+
+function mensagem(texto){
+  document.getElementById("status").textContent = texto;
+}
+
+function esconderTelas(){
+  ["login","cadastro","painelJogador","painelAdmin"].forEach(id=>{
+    document.getElementById(id).classList.add("oculto");
+  });
+
+  document.getElementById("menuJogador").classList.add("oculto");
+  document.getElementById("menuAdmin").classList.add("oculto");
+}
+
+function mostrarLogin(){
+  esconderTelas();
+  document.getElementById("login").classList.remove("oculto");
+}
+
+function mostrarCadastro(){
+  esconderTelas();
+  document.getElementById("cadastro").classList.remove("oculto");
+}
+
+function irPara(id,botao){
+  const destino = document.getElementById(id);
+
+  if(!destino) return;
+
+  destino.scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+
+  const menu = botao.closest(".menu-inferior");
+
+  menu.querySelectorAll("button").forEach(b=>{
+    b.classList.remove("ativo");
+  });
+
+  botao.classList.add("ativo");
+}
+
+function escapar(valor){
+  return String(valor ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+}
+
+async function entrar(){
+  const email = document.getElementById("emailLogin").value.trim();
+  const senha = document.getElementById("senhaLogin").value;
+
+  if(!email || !senha) return alert("Preencha e-mail e senha.");
+
+  const {data,error} = await banco.auth.signInWithPassword({
+    email,
+    password:senha
+  });
+
+  if(error) return alert("Erro ao entrar: "+error.message);
+
+  usuarioAtual = data.user;
+  await carregarPainel();
+}
+
+async function cadastrar(){
+  const nome = document.getElementById("nomeCadastro").value.trim();
+  const email = document.getElementById("emailCadastro").value.trim();
+  const senha = document.getElementById("senhaCadastro").value;
+
+  if(!nome || !email || !senha)
+    return alert("Preencha todos os campos.");
+
+  if(senha.length < 6)
+    return alert("A senha precisa ter pelo menos 6 caracteres.");
+
+  const {data,error} = await banco.auth.signUp({
+    email,
+    password:senha,
+    options:{data:{nome}}
+  });
+
+  if(error) return alert("Erro no cadastro: "+error.message);
+
+  if(!data.session){
+    alert("Cadastro criado! Confirme seu e-mail antes de entrar.");
+    mostrarLogin();
+    return;
+  }
+
+  usuarioAtual = data.user;
+
+  const {error:erroPerfil} = await banco.from("profiles").insert({
+    id:usuarioAtual.id,
+    nome:nome,
+    is_admin:false
+  });
+
+  if(erroPerfil)
+    return alert("Conta criada, mas não foi possível criar o perfil. Avise o administrador.");
+
+  await carregarPainel();
+}
+
+async function carregarPainel(){
+  esconderTelas();
+
+  const {data,error} = await banco
+    .from("profiles")
+    .select("nome,is_admin")
+    .eq("id",usuarioAtual.id)
+    .single();
+
+  if(error || !data){
+    alert("Não foi possível carregar seu perfil.");
+    await banco.auth.signOut();
+    usuarioAtual = null;
+    mostrarLogin();
+    return;
+  }
+
+  perfilAtual = data;
+
+  if(data.is_admin){
+    document.getElementById("painelAdmin").classList.remove("oculto");
+    document.getElementById("menuAdmin").classList.remove("oculto");
+
+    document.getElementById("boasVindasAdmin").textContent =
+      "Olá, "+data.nome+"!";
+
+    await carregarAdmin();
+  }else{
+    document.getElementById("painelJogador").classList.remove("oculto");
+    document.getElementById("menuJogador").classList.remove("oculto");
+
+    document.getElementById("boasVindas").textContent =
+      "Olá, "+data.nome+"!";
+
+    await carregarJogador();
+  }
+
+  atualizarLembrete();
+  mensagem("Conectado.");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function proximaQuinta(){
+  const agora = new Date();
+  const jogo = new Date(agora);
+
+  let dias = (4 - agora.getDay() + 7) % 7;
+
+  jogo.setDate(agora.getDate()+dias);
+  jogo.setHours(20,0,0,0);
+
+  if(jogo <= agora){
+    jogo.setDate(jogo.getDate()+7);
+  }
+
+  return jogo;
+}
+
+function atualizarLembrete(){
+  const agora = new Date();
+  const diaJogo = agora.getDay() === 4;
+  const minutos = agora.getHours()*60+agora.getMinutes();
+
+  let texto = "";
+
+  if(diaJogo && minutos >= 1080 && minutos < 1260){
+    texto = "🔔 Hoje tem futebol! O jogo começa às 20h.";
+  }else{
+    const proximo = proximaQuinta();
+    const data = proximo.toLocaleDateString("pt-BR");
+    texto = "Próximo jogo: "+data+" às 20h. Lembrete às 18h.";
+  }
+
+  ["lembreteJogador","lembreteAdmin"].forEach(id=>{
+    const elemento = document.getElementById(id);
+    if(elemento) elemento.textContent = texto;
+  });
+}
+
+async function confirmarPresenca(){
+  const hoje = new Date();
+  const dataJogo = hoje.getFullYear()+"-"+
+    String(hoje.getMonth()+1).padStart(2,"0")+"-"+
+    String(hoje.getDate()).padStart(2,"0");
+
+  const {data:existente,error:erroBusca} = await banco
+    .from("presencas")
+    .select("id")
+    .eq("jogador_id",usuarioAtual.id)
+    .eq("data_jogo",dataJogo)
+    .maybeSingle();
+
+  if(erroBusca) return alert("Erro ao consultar presença.");
+
+  if(existente) return alert("Sua presença já está confirmada!");
+
+  const {error} = await banco.from("presencas").insert({
+    jogador_id:usuarioAtual.id,
+    data_jogo:dataJogo,
+    confirmado:true
+  });
+
+  if(error) return alert("Erro: "+error.message);
+
+  document.getElementById("resultadoPresenca").textContent =
+    "Presença confirmada!";
+
+  alert("Presença confirmada!");
+}
+
+async function carregarJogador(){
+  const {data:pagamentos,error:erroPagamentos} = await banco
+    .from("pagamentos")
+    .select("*")
+    .eq("jogador_id",usuarioAtual.id)
+    .order("id",{ascending:false});
+
+  document.getElementById("meusPagamentos").innerHTML =
+    erroPagamentos ? "Erro ao carregar pagamentos." :
+    pagamentos.length ? pagamentos.map(p=>`
+      <div class="card">
+        <strong>Valor: R$ ${Number(p.valor||0).toFixed(2)}</strong><br>
+        Situação:
+        <strong style="color:${p.pago?'#66ed98':'#f0c44f'}">
+          ${p.pago?"Pago":"Pendente"}
+        </strong>
+      </div>
+    `).join("") : "Nenhum pagamento cadastrado.";
+
+  const {data:avisos,error:erroAvisos} = await banco
+    .from("avisos")
+    .select("*")
+    .order("criado_em",{ascending:false});
+
+  document.getElementById("avisosJogador").innerHTML =
+    erroAvisos ? "Erro ao carregar avisos." :
+    avisos.length ? avisos.map(a=>`
+      <div class="card">
+        <strong>${escapar(a.titulo)}</strong>
+        <p>${escapar(a.mensagem)}</p>
+      </div>
+    `).join("") : "Nenhum aviso publicado.";
+}
+
+async function carregarAdmin(){
+
+  // CARREGAR JOGADORES
+  const {data:jogadores,error:erroJogadores} = await banco
+    .from("profiles")
+    .select("id,nome,is_admin")
+    .order("nome");
+
+  const listaDeJogadores = jogadores || [];
+
+  document.getElementById("listaJogadores").innerHTML =
+    erroJogadores ? "Erro ao carregar jogadores. Verifique as permissões." :
+    listaDeJogadores.length ? listaDeJogadores.map(j=>`
+      <div class="card">
+        <strong>👤 ${escapar(j.nome)}</strong><br>
+        <small>ID: ${escapar(j.id)}</small>
+        ${j.is_admin?"<br><span class='dourado'>★ Administrador</span>":""}
+      </div>
+    `).join("") : "Nenhum jogador cadastrado.";
+
+  // CARREGAR PAGAMENTOS
+  const {data:pagamentos,error:erroPagamentos} = await banco
+    .from("pagamentos")
+    .select("id,jogador_id,valor,pago,profiles(nome)")
+    .order("id",{ascending:false});
+
+  document.getElementById("listaPagamentos").innerHTML =
+    erroPagamentos ? "Erro ao carregar pagamentos." :
+    pagamentos.length ? pagamentos.map(p=>`
+      <div class="card">
+        <strong>${escapar(p.profiles?.nome||"Jogador")}</strong><br>
+        Valor: R$ ${Number(p.valor||0).toFixed(2)}<br>
+        Situação:
+        <strong style="color:${p.pago?'#66ed98':'#f0c44f'}">
+          ${p.pago?"Pago":"Pendente"}
+        </strong>
+        <button onclick="alternarPagamento(${p.id},${!p.pago})">
+          Marcar como ${p.pago?"pendente":"pago"}
+        </button>
+      </div>
+    `).join("") : "Nenhum pagamento cadastrado.";
+
+  // CARREGAR PRESENÇAS
+  const {data:presencas,error:erroPresencas} = await banco
+    .from("presencas")
+    .select("id,jogador_id,data_jogo,confirmado")
+    .order("id",{ascending:false});
+
+  document.getElementById("listaPresencas").innerHTML =
+    erroPresencas ? "Erro ao carregar presenças." :
+    presencas.length ? presencas.map(p=>{
+
+      const jogador = listaDeJogadores.find(
+        j=>j.id===p.jogador_id
+      );
+
+      return `
+        <div class="card">
+          <strong>👤 ${escapar(jogador?.nome || "Jogador não encontrado")}</strong><br>
+          <small>ID: ${escapar(p.jogador_id)}</small><br>
+          Data: ${escapar(p.data_jogo)}<br>
+          ${p.confirmado?"✅ Confirmado":"Não confirmado"}
+        </div>
+      `;
+    }).join("") : "Nenhuma presença registrada.";
+
+  // CARREGAR AVISOS
+  const {data:avisos,error:erroAvisos} = await banco
+    .from("avisos")
+    .select("*")
+    .order("criado_em",{ascending:false});
+
+  document.getElementById("listaAvisosAdmin").innerHTML =
+    erroAvisos ? "Erro ao carregar avisos." :
+    avisos.length ? avisos.map(a=>`
+      <div class="card">
+        <strong>${escapar(a.titulo)}</strong>
+        <p>${escapar(a.mensagem)}</p>
+      </div>
+    `).join("") : "Nenhum aviso publicado.";
+}
+
+async function adicionarPagamento(){
+  const jogadorId = document.getElementById("jogadorPagamento").value.trim();
+  const valor = Number(document.getElementById("valorPagamento").value);
+
+  if(!jogadorId || !valor || valor<=0)
+    return alert("Informe o ID e um valor válido.");
+
+  const {error} = await banco.from("pagamentos").insert({
+    jogador_id:jogadorId,
+    valor,
+    pago:false
+  });
+
+  if(error) return alert("Erro: "+error.message);
+
+  alert("Pagamento adicionado!");
+  document.getElementById("jogadorPagamento").value="";
+  document.getElementById("valorPagamento").value="10.00";
+
+  await carregarAdmin();
+}
+
+async function alternarPagamento(id,pago){
+  const {error} = await banco
+    .from("pagamentos")
+    .update({pago})
+    .eq("id",id);
+
+  if(error) return alert("Erro ao atualizar: "+error.message);
+
+  await carregarAdmin();
+}
+
+async function publicarAviso(){
+  const titulo = document.getElementById("tituloAviso").value.trim();
+  const mensagemAviso = document.getElementById("mensagemAviso").value.trim();
+
+  if(!titulo || !mensagemAviso)
+    return alert("Preencha o título e a mensagem.");
+
+  const {error} = await banco.from("avisos").insert({
+    titulo,
+    mensagem:mensagemAviso
+  });
+
+  if(error) return alert("Erro: "+error.message);
+
+  alert("Aviso publicado!");
+  document.getElementById("tituloAviso").value="";
+  document.getElementById("mensagemAviso").value="";
+
+  await carregarAdmin();
+}
+
+async function sair(){
+  await banco.auth.signOut();
+
+  usuarioAtual=null;
+  perfilAtual=null;
+
+  esconderTelas();
+  mostrarLogin();
+
+  mensagem("Você saiu da conta.");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function iniciar(){
+  const {data} = await banco.auth.getSession();
+
+  if(data.session){
+    usuarioAtual=data.session.user;
+    await carregarPainel();
+  }
+}
+
+iniciar();
+
+setInterval(()=>{
+  if(usuarioAtual) atualizarLembrete();
+},60000);
+</script>
 </body>
 </html>
