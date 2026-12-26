@@ -1,37 +1,94 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Futebol Só Amigos</title>
+  <title>Futebol dos Só Amigos</title>
   <style>
+    * { box-sizing: border-box; }
+
     body {
+      margin: 0;
+      min-height: 100vh;
       font-family: Arial, sans-serif;
-      background: #0b6e2e;
       color: white;
       text-align: center;
-      padding: 40px 20px;
+      padding: 30px 20px;
+      background:
+        radial-gradient(circle at 50% 50%, transparent 0 60px, rgba(255,255,255,0.55) 60px 64px, transparent 64px),
+        linear-gradient(rgba(255,255,255,0.55), rgba(255,255,255,0.55)) center / 100% 4px no-repeat,
+        repeating-linear-gradient(0deg, #1b8f3a 0 70px, #167a31 70px 140px);
+      background-attachment: fixed;
     }
-    button {
-      font-size: 20px;
-      padding: 14px 28px;
-      border: none;
-      border-radius: 10px;
-      background: white;
-      color: #0b6e2e;
+
+    .logo {
+      width: 220px;
+      max-width: 70%;
+      border-radius: 50%;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+    }
+
+    h1 {
+      margin: 20px 0 5px;
+      font-size: 30px;
+      text-shadow: 2px 2px 6px rgba(0,0,0,0.6);
+    }
+
+    .dia {
+      display: inline-block;
+      background: #c8102e;
+      padding: 6px 16px;
+      border-radius: 20px;
       font-weight: bold;
+      margin-bottom: 25px;
+    }
+
+    .caixa {
+      background: rgba(0,0,0,0.45);
+      border: 2px solid #d4a017;
+      border-radius: 16px;
+      padding: 25px 20px;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    button {
+      font-size: 22px;
+      padding: 14px 34px;
+      border: none;
+      border-radius: 12px;
+      background: #d4a017;
+      color: #3a0a0a;
+      font-weight: bold;
+    }
+
+    #mensagem {
+      font-size: 20px;
+      margin-top: 18px;
+      min-height: 28px;
     }
   </style>
 </head>
+
 <body>
-  <h1>⚽ Futebol Só Amigos</h1>
-  <p>Bora confirmar presença?</p>
-  <button onclick="confirmar()">Eu vou!</button>
-  <p id="mensagem"></p>
+  <img class="logo" src="logo.jpg" alt="Logo Só Amigos Futebol Clube">
+
+  <h1>Futebol dos Só Amigos</h1>
+
+  <div class="dia">Toda quinta-feira</div>
+
+  <div class="caixa">
+    <p>Bora confirmar presença?</p>
+
+    <button onclick="confirmar()">Eu vou!</button>
+
+    <p id="mensagem"></p>
+  </div>
 
   <script>
     function confirmar() {
-      document.getElementById('mensagem').innerText = 'Presença confirmada! 🎉';
+      document.getElementById('mensagem').innerText = 'Presença confirmada! ⚽';
     }
   </script>
 </body>
