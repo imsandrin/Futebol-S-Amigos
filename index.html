@@ -22,13 +22,12 @@
   --vermelho:#d9364f;
   --texto:#f4fff7;
   --texto2:#a6c4af;
-  --borda:rgba(117,245,164,.12);
-  --sombra:0 15px 40px rgba(0,0,0,.25);
+  --borda:rgba(117,245,164,.13);
+  --sombra:0 18px 45px rgba(0,0,0,.22);
+  --raio:22px;
 }
 
-*{
-  box-sizing:border-box;
-}
+*{box-sizing:border-box}
 
 html{
   scroll-behavior:smooth;
@@ -37,131 +36,137 @@ html{
 
 body{
   margin:0;
-  padding:18px 16px 115px;
-  font-family:Arial,Helvetica,sans-serif;
-  background:
-    radial-gradient(ellipse at 50% -15%,rgba(33,182,91,.19),transparent 55%),
-    radial-gradient(ellipse at bottom right,rgba(33,182,91,.06),transparent 45%),
-    var(--fundo);
-  color:var(--texto);
+  padding:20px 24px 45px;
   min-height:100vh;
+  font-family:Arial,Helvetica,sans-serif;
+  color:var(--texto);
+  background:
+    radial-gradient(ellipse at 70% -10%,rgba(33,182,91,.16),transparent 42%),
+    radial-gradient(ellipse at 5% 80%,rgba(33,182,91,.055),transparent 35%),
+    var(--fundo);
 }
 
-button,input{
-  font-family:inherit;
-}
+button,input{font-family:inherit}
+button{-webkit-tap-highlight-color:transparent}
 
 button{
-  -webkit-tap-highlight-color:transparent;
+  border:0;
+  cursor:pointer;
+  transition:transform .22s ease,filter .22s ease,box-shadow .22s ease;
+}
+
+button:hover{filter:brightness(1.08);transform:translateY(-2px)}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible{
+  outline:2px solid var(--verde-brilho);
+  outline-offset:3px;
 }
 
 .container{
-  max-width:680px;
-  margin:10px auto;
+  width:100%;
+  max-width:1160px;
+  margin:0 auto;
 }
+
+/* CABEÇALHO */
 
 .topo{
   display:flex;
   align-items:center;
-  justify-content:flex-start;
-  gap:13px;
-  margin:12px 0 5px;
-  padding:10px 4px;
+  gap:14px;
+  margin:0 0 8px;
+  padding:8px 0;
 }
 
 .logo{
-  width:51px;
-  height:51px;
-  border-radius:17px;
-  background:linear-gradient(145deg,#38db76,#087a37);
+  width:52px;
+  height:52px;
+  flex-shrink:0;
   display:flex;
   align-items:center;
   justify-content:center;
+  border-radius:17px;
   font-size:27px;
-  box-shadow:0 7px 25px rgba(33,182,91,.28);
+  background:linear-gradient(145deg,#43d77b,#087a37);
   border:1px solid rgba(255,255,255,.15);
+  box-shadow:0 8px 26px rgba(33,182,91,.25);
 }
 
 .nome-site{
   font-size:19px;
   font-weight:900;
-  letter-spacing:.5px;
+  letter-spacing:.8px;
 }
 
 .subtitulo{
   color:var(--texto2);
-  text-align:left;
   font-size:12px;
-  margin:0 0 20px 68px;
+  margin:0 0 20px 66px;
   letter-spacing:.3px;
 }
 
-h1,h2,h3,p{
-  margin-top:0;
-}
-
-h1{
-  text-align:center;
-  font-size:25px;
-}
-
-h2{
-  font-size:21px;
-  margin-bottom:18px;
-}
-
-h3{
-  font-size:16px;
-  margin-bottom:14px;
-}
-
-p{
-  line-height:1.55;
-}
-
 #status{
-  display:table;
-  margin:0 auto 22px;
-  padding:8px 14px;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin:0 0 20px;
+  padding:9px 14px;
   border:1px solid var(--borda);
   border-radius:30px;
-  background:rgba(21,53,34,.7);
+  background:rgba(21,53,34,.65);
   color:var(--texto2);
   font-size:11px;
 }
 
-.painel,
-.login-painel{
-  background:linear-gradient(145deg,rgba(21,53,34,.96),rgba(12,34,21,.98));
-  border:1px solid var(--borda);
-  padding:24px;
-  border-radius:25px;
-  margin:16px 0;
-  box-shadow:var(--sombra);
+#status:before{
+  content:"";
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--verde-claro);
+  box-shadow:0 0 10px var(--verde);
 }
 
+/* LOGIN E CADASTRO */
+
 .login-painel{
-  margin-top:24px;
-  padding:27px 22px;
+  width:100%;
+  max-width:460px;
+  margin:35px auto;
+  padding:35px;
+  border:1px solid var(--borda);
+  border-radius:28px;
+  background:linear-gradient(145deg,rgba(21,53,34,.96),rgba(12,34,21,.98));
+  box-shadow:var(--sombra);
+  animation:entrada .5s ease both;
+}
+
+.login-painel h2{
+  margin:17px 0 10px;
+  font-size:27px;
+}
+
+.login-painel p{
+  color:var(--texto2);
+  font-size:13px;
+  line-height:1.6;
 }
 
 input{
+  display:block;
   width:100%;
-  padding:16px;
-  margin:8px 0;
-  border:1px solid rgba(255,255,255,.09);
-  border-radius:14px;
-  font-size:14px;
+  padding:15px 16px;
+  margin:10px 0;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:13px;
   background:#eaf4ed;
   color:#102018;
+  font-size:14px;
   outline:none;
   transition:.2s;
 }
 
-input::placeholder{
-  color:#718477;
-}
-
+input::placeholder{color:#718477}
 input:focus{
   border:2px solid var(--verde);
   box-shadow:0 0 0 4px rgba(33,182,91,.12);
@@ -171,24 +176,12 @@ button{
   width:100%;
   padding:15px;
   margin:7px 0;
-  border:0;
-  border-radius:14px;
-  font-size:14px;
-  font-weight:800;
-  cursor:pointer;
+  border-radius:13px;
   background:linear-gradient(135deg,#35d873,#159447);
   color:white;
+  font-size:13px;
+  font-weight:800;
   box-shadow:0 7px 18px rgba(21,148,71,.17);
-  transition:transform .2s,filter .2s,box-shadow .2s;
-}
-
-button:hover{
-  filter:brightness(1.08);
-  box-shadow:0 8px 23px rgba(33,182,91,.22);
-}
-
-button:active{
-  transform:scale(.97);
 }
 
 .secundario{
@@ -203,205 +196,253 @@ button:active{
   box-shadow:0 7px 18px rgba(217,54,79,.15);
 }
 
-.card{
-  background:linear-gradient(145deg,rgba(25,61,39,.96),rgba(16,43,27,.98));
-  padding:20px;
-  border-radius:21px;
-  margin:15px 0;
+/* PAINÉIS */
+
+.painel{
+  background:linear-gradient(145deg,rgba(21,53,34,.96),rgba(12,34,21,.98));
   border:1px solid var(--borda);
-  overflow-wrap:anywhere;
-  scroll-margin-top:25px;
-  box-shadow:0 9px 25px rgba(0,0,0,.13);
+  padding:24px;
+  border-radius:var(--raio);
+  margin:16px 0;
+  box-shadow:var(--sombra);
 }
 
-.card h3{
-  color:#edfff2;
-}
+.oculto{display:none!important}
 
-.card.destaque{
-  position:relative;
-  overflow:hidden;
-  background:
-    radial-gradient(circle at 90% 0%,rgba(67,215,123,.24),transparent 45%),
-    linear-gradient(145deg,#1c5734,#10311e);
-  border:1px solid rgba(67,215,123,.38);
-  text-align:center;
-  padding:25px 20px;
-  box-shadow:0 12px 35px rgba(0,0,0,.2);
-}
-
-.card.destaque:before{
-  content:"";
-  position:absolute;
-  width:180px;
-  height:180px;
-  border-radius:50%;
-  border:1px solid rgba(117,245,164,.08);
-  right:-65px;
-  top:-75px;
-  pointer-events:none;
-}
-
-.card.destaque h2,
-.card.destaque h1,
-.card.destaque p,
-.card.destaque span{
-  position:relative;
-}
-
-.oculto{
-  display:none!important;
-}
-
-small{
-  color:var(--texto2);
-}
-
-hr{
-  border:0;
-  border-top:1px solid rgba(255,255,255,.1);
-  margin:20px 0;
-}
-
-.pix-valor{
-  color:var(--verde-brilho);
-  font-size:34px;
-  font-weight:900;
-  text-align:center;
-  margin:14px 0;
-  letter-spacing:-1px;
-}
-
-.pix-chave{
-  background:#0a1d11;
-  border:1px dashed rgba(117,245,164,.35);
-  padding:15px;
-  border-radius:14px;
-  color:#ffffff;
-  font-size:13px;
-  text-align:center;
-  word-break:break-all;
-  margin:12px 0;
-  line-height:1.6;
-}
-
-.pix-beneficiario{
-  color:var(--verde-brilho);
-  font-weight:bold;
-  text-align:center;
-  margin:10px 0 18px;
-}
-
-.etiqueta{
-  display:inline-block;
-  padding:8px 13px;
-  border-radius:30px;
-  background:rgba(33,182,91,.14);
-  color:var(--verde-brilho);
-  border:1px solid rgba(67,215,123,.17);
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:.8px;
-}
-
-.dourado{
-  color:var(--dourado);
+#painelJogador,#painelAdmin{
+  animation:entrada .45s ease both;
 }
 
 .cabecalho-painel{
   display:flex;
   justify-content:space-between;
   align-items:center;
-  gap:10px;
-  margin:17px 0 23px;
-  padding:5px 2px;
+  gap:15px;
+  margin:10px 0 26px;
+  padding:8px 3px;
+  grid-column:1/-1;
 }
 
 .cabecalho-painel h2{
   margin:8px 0 10px;
-  font-size:24px;
-  letter-spacing:-.5px;
+  font-size:29px;
+  letter-spacing:-.8px;
 }
 
 .cabecalho-painel small{
   display:block;
+  color:var(--texto2);
   font-size:10px;
-  font-weight:800;
-  letter-spacing:1px;
+  font-weight:900;
+  letter-spacing:1.5px;
 }
 
 .icone-perfil{
-  width:55px;
-  height:55px;
-  border-radius:19px;
+  width:62px;
+  height:62px;
+  flex-shrink:0;
   display:flex;
   justify-content:center;
   align-items:center;
+  border-radius:21px;
   background:linear-gradient(145deg,#24583a,#153622);
   border:1px solid rgba(117,245,164,.2);
-  font-size:24px;
-  flex-shrink:0;
-  box-shadow:0 7px 20px rgba(0,0,0,.18);
+  font-size:27px;
+  box-shadow:0 8px 25px rgba(0,0,0,.2);
 }
 
-.menu-inferior{
-  position:fixed;
-  z-index:1000;
-  bottom:0;
-  left:0;
-  width:100%;
-  padding:10px 8px calc(10px + env(safe-area-inset-bottom));
-  background:rgba(7,20,12,.94);
-  backdrop-filter:blur(22px);
-  -webkit-backdrop-filter:blur(22px);
-  border-top:1px solid rgba(117,245,164,.14);
-  display:flex;
-  justify-content:space-around;
-  gap:5px;
-  box-shadow:0 -10px 30px rgba(0,0,0,.2);
-}
-
-.menu-inferior button{
-  flex:1;
-  max-width:110px;
-  margin:0;
-  padding:9px 3px;
-  background:transparent;
-  color:#819c89;
-  border-radius:14px;
-  font-size:10px;
-  display:flex;
-  flex-direction:column;
+.etiqueta{
+  display:inline-flex;
   align-items:center;
-  gap:5px;
-  box-shadow:none;
-  font-weight:700;
-}
-
-.menu-inferior button span{
-  font-size:20px;
-}
-
-.menu-inferior button.ativo{
+  gap:6px;
+  padding:8px 13px;
+  border-radius:30px;
+  background:rgba(33,182,91,.14);
   color:var(--verde-brilho);
-  background:rgba(33,182,91,.13);
-  border:1px solid rgba(67,215,123,.13);
-}
-
-.menu-inferior button:hover{
-  box-shadow:none;
-}
-
-.menu-inferior button:active{
-  transform:scale(.95);
-}
-
-.rodape{
-  text-align:center;
-  color:#668271;
+  border:1px solid rgba(67,215,123,.2);
   font-size:10px;
+  font-weight:900;
+  letter-spacing:.8px;
+}
+
+.dourado{color:var(--dourado)!important}
+
+/* CARDS */
+
+.card{
+  position:relative;
+  min-width:0;
+  padding:21px;
+  margin:0;
+  border:1px solid var(--borda);
+  border-radius:20px;
+  background:linear-gradient(145deg,rgba(25,61,39,.96),rgba(16,43,27,.98));
+  box-shadow:0 9px 25px rgba(0,0,0,.13);
+  overflow-wrap:anywhere;
+  scroll-margin-top:25px;
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+
+.card:hover{
+  transform:translateY(-3px);
+  border-color:rgba(117,245,164,.27);
+  box-shadow:0 15px 30px rgba(0,0,0,.2);
+}
+
+.card h3{
+  margin:0 0 14px;
+  color:#edfff2;
+  font-size:16px;
+}
+
+.card p{
+  line-height:1.6;
+}
+
+.card.destaque{
+  position:relative;
+  overflow:hidden;
+  padding:29px 24px;
+  text-align:left;
+  background:
+    radial-gradient(circle at 90% 0%,rgba(67,215,123,.24),transparent 45%),
+    linear-gradient(145deg,#1c5734,#10311e);
+  border:1px solid rgba(67,215,123,.38);
+  box-shadow:0 15px 40px rgba(0,0,0,.22);
+}
+
+.card.destaque:before{
+  content:"";
+  position:absolute;
+  width:230px;
+  height:230px;
+  border:1px solid rgba(117,245,164,.1);
+  border-radius:50%;
+  right:-85px;
+  top:-115px;
+  pointer-events:none;
+}
+
+.card.destaque:after{
+  content:"";
+  position:absolute;
+  width:160px;
+  height:160px;
+  border:1px solid rgba(117,245,164,.07);
+  border-radius:50%;
+  right:-45px;
+  top:-70px;
+  pointer-events:none;
+}
+
+.card.destaque>*{position:relative;z-index:1}
+
+.card.destaque h2{
+  margin:19px 0 7px;
+  font-size:25px;
+}
+
+.card.destaque h1{
+  margin:8px 0;
+  color:var(--verde-brilho);
+  font-size:42px;
+  letter-spacing:-1.5px;
+}
+
+.card.destaque p{
+  color:var(--texto2);
+  font-size:13px;
+}
+
+#lembreteJogador,#lembreteAdmin{
+  display:inline-block;
+  margin-top:10px;
+  padding:10px 13px;
+  border-radius:12px;
+  background:rgba(5,22,12,.3);
+  color:#d9ffe5;
+  font-size:12px;
+  line-height:1.5;
+}
+
+/* CONTAGEM REGRESSIVA */
+
+.contagem{
+  display:flex;
+  gap:9px;
+  margin:20px 0 5px;
+}
+
+.contagem-item{
+  flex:1;
+  min-width:0;
+  padding:12px 5px;
+  border:1px solid rgba(117,245,164,.17);
+  border-radius:13px;
+  background:rgba(4,23,12,.27);
+  text-align:center;
+}
+
+.contagem-item strong{
+  display:block;
+  color:var(--verde-brilho);
+  font-size:23px;
+  font-weight:900;
+}
+
+.contagem-item small{
+  display:block;
+  margin-top:5px;
+  color:#b7d5c0;
+  font-size:9px;
+  text-transform:uppercase;
   letter-spacing:1px;
-  margin:30px 0 10px;
+}
+
+/* PIX */
+
+.pix-valor{
+  color:var(--verde-brilho);
+  font-size:36px;
+  font-weight:900;
+  text-align:center;
+  margin:17px 0;
+  letter-spacing:-1px;
+}
+
+.pix-chave{
+  padding:15px;
+  margin:12px 0;
+  border:1px dashed rgba(117,245,164,.35);
+  border-radius:14px;
+  background:#0a1d11;
+  color:#fff;
+  font-size:13px;
+  text-align:center;
+  word-break:break-all;
+  line-height:1.6;
+}
+
+.pix-beneficiario{
+  margin:10px 0 18px;
+  color:var(--verde-brilho);
+  font-weight:bold;
+  text-align:center;
+}
+
+hr{
+  border:0;
+  border-top:1px solid rgba(255,255,255,.1);
+  margin:21px 0;
+}
+
+small{color:var(--texto2)}
+
+#resultadoPresenca{
+  min-height:20px;
+  color:var(--verde-brilho);
+  font-size:13px;
+  font-weight:bold;
 }
 
 .lista-vazia{
@@ -410,75 +451,257 @@ hr{
   padding:8px 0;
 }
 
-#resultadoPresenca{
-  color:var(--verde-brilho);
-  font-size:13px;
-  font-weight:bold;
-}
-
 .card .card{
-  background:rgba(5,22,12,.3);
-  box-shadow:none;
-  border:1px solid rgba(117,245,164,.09);
-  border-radius:15px;
+  margin:12px 0;
   padding:15px;
+  border-radius:15px;
+  background:rgba(5,22,12,.3);
+  border:1px solid rgba(117,245,164,.09);
+  box-shadow:none;
 }
 
-#painelJogador,
-#painelAdmin{
-  animation:entrada .4s ease;
+.card .card:hover{transform:none}
+
+/* MENU */
+
+.menu-inferior{
+  position:fixed;
+  z-index:1000;
+  bottom:0;
+  left:0;
+  width:100%;
+  display:flex;
+  justify-content:space-around;
+  gap:5px;
+  padding:10px 8px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(7,20,12,.94);
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+  border-top:1px solid rgba(117,245,164,.14);
+  box-shadow:0 -10px 30px rgba(0,0,0,.2);
 }
+
+.menu-inferior button{
+  flex:1;
+  max-width:110px;
+  margin:0;
+  padding:9px 3px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+  border:1px solid transparent;
+  border-radius:14px;
+  background:transparent;
+  color:#819c89;
+  font-size:10px;
+  font-weight:700;
+  box-shadow:none;
+}
+
+.menu-inferior button span{font-size:20px}
+
+.menu-inferior button.ativo{
+  color:var(--verde-brilho);
+  background:rgba(33,182,91,.13);
+  border-color:rgba(67,215,123,.13);
+  animation:menuAtivo .25s ease;
+}
+
+.menu-inferior button:hover{box-shadow:none}
+.menu-inferior button:active{transform:scale(.95)}
+
+/* RODAPÉ */
+
+.rodape{
+  margin:35px 0 10px;
+  color:#668271;
+  font-size:10px;
+  letter-spacing:1px;
+  text-align:center;
+}
+
+/* ANIMAÇÕES */
 
 @keyframes entrada{
-  from{
-    opacity:0;
-    transform:translateY(10px);
-  }
-  to{
-    opacity:1;
-    transform:translateY(0);
-  }
+  from{opacity:0;transform:translateY(13px)}
+  to{opacity:1;transform:translateY(0)}
 }
 
-@media(max-width:480px){
-  body{
-    padding:10px 12px 110px;
+@keyframes menuAtivo{
+  from{transform:scale(.92)}
+  to{transform:scale(1)}
+}
+
+@keyframes brilho{
+  0%,100%{box-shadow:0 0 0 rgba(33,182,91,0)}
+  50%{box-shadow:0 0 22px rgba(33,182,91,.13)}
+}
+
+.card.destaque{animation:brilho 5s ease-in-out infinite}
+
+/* COMPUTADOR: MENU LATERAL */
+
+@media(min-width:900px){
+  body{padding:25px 35px 40px 245px}
+
+  .container{max-width:1200px}
+
+  .topo{
+    position:fixed;
+    z-index:1100;
+    top:0;
+    left:0;
+    width:220px;
+    height:105px;
+    margin:0;
+    padding:25px 20px;
+    background:rgba(8,21,14,.96);
+    border-bottom:1px solid var(--borda);
   }
 
-  .container{
-    margin:8px auto;
-  }
-
-  .login-painel{
-    padding:23px 17px;
-    border-radius:22px;
-  }
-
-  .card{
-    padding:17px;
-    border-radius:19px;
+  .logo{
+    width:44px;
+    height:44px;
+    border-radius:14px;
+    font-size:23px;
   }
 
   .nome-site{
-    font-size:17px;
+    font-size:14px;
+    line-height:1.4;
   }
 
-  .cabecalho-painel h2{
-    font-size:21px;
+  .subtitulo{
+    position:fixed;
+    z-index:1101;
+    top:75px;
+    left:20px;
+    margin:0;
+    font-size:10px;
   }
+
+  #status{margin:0 0 18px}
+
+  .menu-inferior{
+    top:105px;
+    bottom:0;
+    left:0;
+    width:220px;
+    padding:25px 14px;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+    gap:9px;
+    border-top:0;
+    border-right:1px solid var(--borda);
+    box-shadow:8px 0 30px rgba(0,0,0,.15);
+  }
+
+  .menu-inferior button{
+    width:100%;
+    max-width:none;
+    min-height:49px;
+    flex:none;
+    flex-direction:row;
+    justify-content:flex-start;
+    gap:13px;
+    padding:13px 15px;
+    border-radius:13px;
+    font-size:12px;
+    text-align:left;
+  }
+
+  .menu-inferior button span{font-size:18px}
+
+  .menu-inferior button.ativo{
+    border-color:rgba(67,215,123,.18);
+    background:linear-gradient(90deg,rgba(33,182,91,.2),rgba(33,182,91,.06));
+  }
+
+  .menu-inferior button.ativo:before{
+    content:"";
+    width:3px;
+    height:23px;
+    position:absolute;
+    left:14px;
+    border-radius:5px;
+    background:var(--verde-brilho);
+  }
+
+  #painelJogador,#painelAdmin{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:18px;
+    align-items:start;
+  }
+
+  #painelJogador.oculto,#painelAdmin.oculto{display:none!important}
+
+  .cabecalho-painel{margin:5px 0 10px}
+
+  #inicioJogador,#inicioAdmin{grid-column:1/-1}
+
+  #presencaJogador,#pagamentoJogador{grid-column:auto}
+
+  #avisosJogadorCard{grid-column:1/-1}
+
+  #painelJogador>.perigo,
+  #painelAdmin>.perigo{
+    grid-column:1/-1;
+    max-width:220px;
+    justify-self:end;
+  }
+
+  #jogadoresAdmin,#pagamentosAdmin,
+  #adicionarPagamentoAdmin,#avisosAdmin,
+  #presencasAdmin,#avisosPublicadosAdmin{
+    grid-column:auto;
+  }
+
+  #inicioAdmin{grid-column:1/-1}
 
   .card.destaque{
-    padding:23px 15px;
+    padding:34px;
+    min-height:240px;
   }
 
-  .pix-valor{
-    font-size:32px;
-  }
+  .card.destaque h1{font-size:48px}
+
+  .rodape{text-align:right}
 }
 
-@media(min-width:700px){
-  .container{
-    max-width:620px;
+/* TELAS PEQUENAS */
+
+@media(max-width:899px){
+  body{padding:12px 15px 115px}
+  .container{margin:5px auto}
+  .cabecalho-painel h2{font-size:23px}
+}
+
+@media(max-width:480px){
+  body{padding:10px 12px 110px}
+  .nome-site{font-size:16px}
+  .logo{width:47px;height:47px}
+  .login-painel{padding:24px 18px;border-radius:22px}
+  .card{padding:17px;border-radius:18px}
+  .cabecalho-painel h2{font-size:21px}
+  .icone-perfil{width:52px;height:52px}
+  .card.destaque{padding:23px 17px}
+  .card.destaque h1{font-size:35px}
+  .pix-valor{font-size:32px}
+  .contagem{gap:6px}
+  .contagem-item{padding:10px 3px}
+  .contagem-item strong{font-size:20px}
+  .menu-inferior button{font-size:9px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
   }
 }
 </style>
@@ -499,10 +722,8 @@ hr{
 <section id="login" class="login-painel">
   <div style="text-align:center;margin-bottom:20px">
     <span class="etiqueta">ÁREA DO JOGADOR</span>
-    <h2 style="margin-top:17px;font-size:25px">Bem-vindo!</h2>
-    <p style="color:var(--texto2);font-size:13px">
-      Entre para acompanhar os jogos e pagamentos.
-    </p>
+    <h2>Bem-vindo!</h2>
+    <p>Entre para acompanhar os jogos e pagamentos.</p>
   </div>
 
   <input id="emailLogin" type="email" placeholder="Seu e-mail">
@@ -514,10 +735,8 @@ hr{
 <section id="cadastro" class="login-painel oculto">
   <div style="text-align:center;margin-bottom:20px">
     <span class="etiqueta">NOVO JOGADOR</span>
-    <h2 style="margin-top:17px">Criar conta</h2>
-    <p style="color:var(--texto2);font-size:13px">
-      Faça seu cadastro para participar.
-    </p>
+    <h2>Criar conta</h2>
+    <p>Faça seu cadastro para participar.</p>
   </div>
 
   <input id="nomeCadastro" placeholder="Seu nome">
@@ -539,10 +758,18 @@ hr{
   </div>
 
   <div class="card destaque" id="inicioJogador">
-    <span class="etiqueta">PRÓXIMA PARTIDA</span>
-    <h2 style="font-size:25px;margin:18px 0 5px">⚽ QUINTA-FEIRA</h2>
-    <h1 style="font-size:39px;margin:8px 0;color:var(--verde-brilho)">20h às 21h</h1>
-    <p style="color:var(--texto2);margin-bottom:15px;font-size:13px">Lembrete às 18h</p>
+    <span class="etiqueta">⚽ PRÓXIMA PARTIDA</span>
+    <h2>QUINTA-FEIRA</h2>
+    <h1>20h às 21h</h1>
+    <p>Lembrete às 18h</p>
+
+    <div class="contagem" id="contadorJogador">
+      <div class="contagem-item"><strong>--</strong><small>Dias</small></div>
+      <div class="contagem-item"><strong>--</strong><small>Horas</small></div>
+      <div class="contagem-item"><strong>--</strong><small>Minutos</small></div>
+      <div class="contagem-item"><strong>--</strong><small>Segundos</small></div>
+    </div>
+
     <div id="lembreteJogador"></div>
   </div>
 
@@ -559,20 +786,13 @@ hr{
     <h3>💰 Meu pagamento</h3>
 
     <p style="color:var(--texto2);font-size:13px">Valor do futebol:</p>
-
     <div class="pix-valor">R$ 10,00</div>
 
     <hr>
 
     <h3>🔑 Pagamento via Pix</h3>
-
-    <p style="color:var(--texto2);text-align:center;font-size:13px">
-      Beneficiário:
-    </p>
-
-    <div class="pix-beneficiario">
-      Sandro V B Pereira
-    </div>
+    <p style="color:var(--texto2);text-align:center;font-size:13px">Beneficiário:</p>
+    <div class="pix-beneficiario">Sandro V B Pereira</div>
 
     <p style="color:var(--texto2);text-align:center;font-size:13px">
       Chave Pix aleatória:
@@ -610,10 +830,18 @@ hr{
   </div>
 
   <div class="card destaque" id="inicioAdmin">
-    <span class="etiqueta">PRÓXIMA PARTIDA</span>
-    <h2 style="margin:18px 0">⚽ QUINTA-FEIRA</h2>
-    <h1 style="font-size:36px;color:var(--verde-brilho)">20h às 21h</h1>
-    <p style="color:var(--texto2)">Lembrete às 18h</p>
+    <span class="etiqueta">⚽ PRÓXIMA PARTIDA</span>
+    <h2>QUINTA-FEIRA</h2>
+    <h1>20h às 21h</h1>
+    <p>Lembrete às 18h</p>
+
+    <div class="contagem" id="contadorAdmin">
+      <div class="contagem-item"><strong>--</strong><small>Dias</small></div>
+      <div class="contagem-item"><strong>--</strong><small>Horas</small></div>
+      <div class="contagem-item"><strong>--</strong><small>Minutos</small></div>
+      <div class="contagem-item"><strong>--</strong><small>Segundos</small></div>
+    </div>
+
     <div id="lembreteAdmin"></div>
   </div>
 
@@ -682,6 +910,9 @@ hr{
   <button onclick="irPara('presencasAdmin',this)">
     <span>⚽</span>Presenças
   </button>
+  <button onclick="irPara('avisosAdmin',this)">
+    <span>📢</span>Avisos
+  </button>
 </nav>
 
 <div class="rodape">
@@ -729,7 +960,6 @@ function mostrarCadastro(){
 
 function irPara(id,botao){
   const destino = document.getElementById(id);
-
   if(!destino) return;
 
   destino.scrollIntoView({
@@ -873,6 +1103,7 @@ async function carregarPainel(){
   }
 
   atualizarLembrete();
+  atualizarContagem();
   mensagem("Conectado.");
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -891,6 +1122,28 @@ function proximaQuinta(){
   }
 
   return jogo;
+}
+
+function atualizarContagem(){
+  const agora = new Date();
+  const jogo = proximaQuinta();
+  const diferenca = Math.max(0,jogo.getTime()-agora.getTime());
+
+  const dias = Math.floor(diferenca/(1000*60*60*24));
+  const horas = Math.floor((diferenca/(1000*60*60))%24);
+  const minutos = Math.floor((diferenca/(1000*60))%60);
+  const segundos = Math.floor((diferenca/1000)%60);
+
+  const valores = [dias,horas,minutos,segundos];
+
+  ["contadorJogador","contadorAdmin"].forEach(id=>{
+    const elemento = document.getElementById(id);
+    if(!elemento) return;
+
+    elemento.querySelectorAll("strong").forEach((campo,i)=>{
+      campo.textContent = String(valores[i]).padStart(2,"0");
+    });
+  });
 }
 
 function atualizarLembrete(){
@@ -940,7 +1193,7 @@ async function confirmarPresenca(){
   if(error) return alert("Erro: "+error.message);
 
   document.getElementById("resultadoPresenca").textContent =
-    "Presença confirmada!";
+    "✓ Presença confirmada!";
 
   alert("Presença confirmada!");
 }
@@ -1136,8 +1389,11 @@ async function iniciar(){
 iniciar();
 
 setInterval(()=>{
-  if(usuarioAtual) atualizarLembrete();
-},60000);
+  if(usuarioAtual){
+    atualizarLembrete();
+    atualizarContagem();
+  }
+},1000);
 </script>
 </body>
 </html>
