@@ -1859,5 +1859,29 @@ if ("serviceWorker" in navigator) {
     });
 }
 </script>
+<button onclick="ativarNotificacoesPush()">
+  Ativar notificações
+</button>
+
+<script>
+async function ativarNotificacoesPush() {
+  if (!("Notification" in window)) {
+    alert("Navegador não compatível.");
+    return;
+  }
+
+  const permissao = await Notification.requestPermission();
+
+  if (permissao === "granted") {
+    const registro = await navigator.serviceWorker.ready;
+
+    await registro.showNotification("Futebol Só Amigos", {
+      body: "Notificações ativadas com sucesso!"
+    });
+  } else {
+    alert("Permissão não concedida.");
+  }
+}
+</script>
 </body>
 </html>
