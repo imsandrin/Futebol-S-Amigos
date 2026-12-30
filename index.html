@@ -1865,21 +1865,70 @@ if ("serviceWorker" in navigator) {
 
 <script>
 async function ativarNotificacoesPush() {
-  if (!("Notification" in window)) {
-    alert("Navegador não compatível.");
-    return;
-  }
+  try {
+    if (!("Notification" in window) ||
+        !("serviceWorker" in navigator) ||
+        !("PushManager" in window)) {
+      alert("Navegador não compatível.");
+      return;
+    }
 
-  const permissao = await Notification.requestPermission();
+    const permissao = await Notification.requestPermission();
 
-  if (permissao === "granted") {
+    if (permissao !== "granted") {
+      alert("Permissão não concedida.");
+      return;
+    }
+
+    const { data, error: erroUsuario } =
+      await banco.auth.getUser();
+
+    if (erroUsuario || !data.user) {
+      alert("Entre na sua conta primeiro.");
+      return;
+    }
+
+    const chavePublica = "BFiKFyEvNFg-eV4neAFY7Ib36UtcltlKfIHQShemzejUJE82SkLOssagIB46YrKnbeWpuvFj8wkJSpHY-jXNWRk";
+
+    const base64 = chavePublica
+      .replace(/-/g, "+")
+      .replace(/_/g, "/");
+
+    const chave = Uint8Array.from(
+      atob(base64.padEnd(
+        Math.ceil(base64.length / 4) * 4, "="
+      )),
+      c => c.charCodeAt(0)
+    );
+
     const registro = await navigator.serviceWorker.ready;
 
-    await registro.showNotification("Futebol Só Amigos", {
-      body: "Notificações ativadas com sucesso!"
-    });
-  } else {
-    alert("Permissão não concedida.");
+    let inscricao = await registro.pushManager.getSubscription();
+
+    if (!inscricao) {
+      inscricao = await registro.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: chave
+      });
+    }
+
+    const { error } = await banco
+      .from("push_subscriptions")
+      .upsert({
+        user_id: data.user.id,
+        endpoint: inscricao.endpoint,
+        subscription: inscricao.toJSON()
+      }, {
+        onConflict: "user_id,endpoint"
+      });
+
+    if (error) throw error;
+
+    alert("Aparelho cadastrado com sucesso!");
+
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao ativar notificações: " + erro.message);
   }
 }
 </script>
