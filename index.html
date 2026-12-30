@@ -704,6 +704,59 @@ small{color:var(--texto2)}
     transition-duration:.01ms!important;
   }
 }
+
+.configuracoes{grid-column:1/-1}
+.configuracoes h4{margin:22px 0 10px}
+.configuracoes label.campo{display:block;margin:12px 0 5px;font-size:13px;color:var(--texto2)}
+.configuracoes select{width:100%;padding:13px;border-radius:12px;background:var(--card2);color:var(--texto);border:1px solid var(--borda);font-size:15px}
+.configuracoes .linha-config{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid var(--borda);font-size:14px}
+.configuracoes input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#21b65b;margin:0}
+.configuracoes .foto-perfil{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:12px 0}
+.configuracoes .miniatura,.icone-perfil{overflow:hidden}
+.configuracoes .miniatura{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;background:var(--card2);font-size:32px}
+.miniatura img,.icone-perfil img{width:100%;height:100%;object-fit:cover;display:block}
+.configuracoes .foto-acoes{flex:1;min-width:160px}
+.configuracoes .ajuda-config{font-size:12px;color:var(--texto2);line-height:1.5}
+.configuracoes .retorno-config{font-size:13px;min-height:20px}
+.alerta-config{padding:13px 16px;margin:12px 0;background:var(--card);border:1px solid var(--borda);border-radius:15px;color:var(--texto)}
+body.tema-claro{
+  --fundo:#e8f4eb;--fundo2:#f3faf4;--painel:#f9fffa;--card:#fff;--card2:#e6f4e9;
+  --texto:#153422;--texto2:#486a55;--verde-brilho:#176d3b;--borda:rgba(21,80,44,.20);--sombra:0 12px 32px rgba(21,80,44,.12);
+  background:linear-gradient(145deg,#e8f4eb,#f3faf4);
+}
+body.tema-claro .menu-inferior{background:#f5fff7}
+body.tema-claro .menu-inferior button{color:#486a55}
+body.tema-claro .menu-inferior button.ativo{color:#176d3b}
+body.tema-claro .card.destaque{color:#f4fff7}
+body.tema-claro .card.destaque .etiqueta{color:#75f5a4}
+@media(max-width:480px){.menu-inferior{gap:1px;padding-left:3px;padding-right:3px}.menu-inferior button{min-width:0;padding:9px 1px;font-size:9px}}
+
+
+/* Sorteio de times */
+.sorteio-card{grid-column:1/-1}
+.sorteio-card textarea{display:block;width:100%;min-height:220px;resize:vertical;padding:14px;border:1px solid var(--borda);border-radius:14px;background:var(--card2);color:var(--texto);font:inherit;line-height:1.5}
+.sorteio-card .sorteio-ajuda{color:var(--texto2);font-size:13px;line-height:1.5}
+.sorteio-card .sorteio-status{min-height:18px;color:var(--texto2);font-size:13px;margin:12px 0}
+.sorteio-card .sorteio-acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sorteio-card .sorteio-acoes button{margin:0}
+.sorteio-card button:disabled{opacity:.48;cursor:not-allowed;transform:none}
+.times-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
+.time-sorteado{overflow:hidden;border-radius:16px;border:1px solid var(--borda);background:var(--card2);min-width:0}
+.time-sorteado h4{margin:0;padding:13px 12px;font-size:15px;color:#fff;background:var(--time-cor);display:flex;align-items:center;justify-content:space-between;gap:5px}
+.time-sorteado h4 small{font-size:11px;font-weight:normal;opacity:.9}
+.time-azul{--time-cor:#1755c9}
+.time-vermelho{--time-cor:#b91c35}
+.time-preto{--time-cor:#131313}
+.time-amarelo{--time-cor:#f4c52b}
+.time-amarelo h4{color:#201a05}
+.time-sorteado ol{margin:0;padding:12px 12px 12px 31px;color:var(--texto)}
+.time-sorteado li{padding:7px 0;overflow-wrap:anywhere;font-size:14px}
+.time-sorteado li+li{border-top:1px solid var(--borda)}
+.sorteio-contador{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 12px;font-size:13px;color:var(--texto2)}
+.sorteio-contador strong{color:var(--verde-brilho)}
+.sorteio-publicado{font-size:12px;color:var(--texto2);margin:8px 0}
+@media(max-width:480px){.times-grid{gap:8px}.time-sorteado h4{font-size:13px;padding:10px 8px}.time-sorteado ol{padding-left:26px;padding-right:8px}.time-sorteado li{font-size:12px}}
+@media(max-width:899px){#menuAdmin{justify-content:flex-start;overflow-x:auto}#menuAdmin button{flex:1 0 64px;min-width:64px}}
 </style>
 </head>
 
@@ -718,6 +771,7 @@ small{color:var(--texto2)}
 <p class="subtitulo">Nosso futebol, nossa resenha.</p>
 
 <p id="status">Entre na sua conta.</p>
+<div id="alertaPreferencias" class="alerta-config oculto" role="status" aria-live="polite"></div>
 
 <section id="login" class="login-painel">
   <div style="text-align:center;margin-bottom:20px">
@@ -754,7 +808,7 @@ small{color:var(--texto2)}
       <h2 id="boasVindas"></h2>
       <span class="etiqueta">● CONECTADO</span>
     </div>
-    <div class="icone-perfil">👤</div>
+    <div class="icone-perfil" id="avatarJogador">👤</div>
   </div>
 
   <div class="card destaque" id="inicioJogador">
@@ -810,11 +864,50 @@ small{color:var(--texto2)}
     <div id="meusPagamentos"></div>
   </div>
 
+
+  <div class="card sorteio-card" id="sorteioJogador">
+    <h3>⚽ Sorteio dos times</h3>
+    <p class="sorteio-ajuda">Confira os quatro times publicados pelo administrador.</p>
+    <p class="sorteio-publicado" id="dataSorteioJogador" role="status">Aguardando resultado.</p>
+    <div id="timesJogador" class="times-grid" aria-live="polite"></div>
+    <button type="button" class="secundario" onclick="carregarSorteio(true)">Atualizar resultado</button>
+  </div>
+
   <div class="card" id="avisosJogadorCard">
     <h3>📢 Avisos</h3>
     <div id="avisosJogador"></div>
   </div>
 
+
+  <div class="card configuracoes" id="configJogador">
+    <h3>⚙️ Configurações</h3>
+    <form onsubmit="event.preventDefault(); salvarConfiguracoes('Jogador')">
+      <h4>Meu perfil</h4>
+      <div class="foto-perfil">
+        <div class="miniatura" id="previewJogador">👤</div>
+        <div class="foto-acoes">
+          <label class="campo" for="fotoJogador">Foto de perfil</label>
+          <input type="file" id="fotoJogador" accept="image/jpeg,image/png,image/webp" onchange="selecionarFoto('Jogador')">
+          <button type="button" class="secundario" onclick="removerFoto('Jogador')">Remover foto</button>
+        </div>
+      </div>
+      <p class="ajuda-config">Opcional: a foto fica em um armazenamento público. Use uma imagem que você se sinta confortável em compartilhar. JPG, PNG ou WebP até 2 MB.</p>
+      <label class="campo" for="nomeConfigJogador">Nome</label>
+      <input id="nomeConfigJogador" required maxlength="80" autocomplete="name">
+      <label class="campo" for="emailConfigJogador">E-mail da conta</label>
+      <input id="emailConfigJogador" type="email" readonly>
+      <h4>Notificações</h4>
+      <label class="linha-config">Lembretes de jogos <input type="checkbox" id="jogosConfigJogador"></label>
+      <label class="linha-config">Atualizações de pagamentos <input type="checkbox" id="pagamentosConfigJogador"></label>
+      <label class="linha-config">Novos avisos <input type="checkbox" id="avisosConfigJogador"></label>
+      <p class="ajuda-config">As notificações aparecem dentro do site enquanto ele está aberto. Não são notificações push com o site fechado.</p>
+      <h4>Aparência</h4>
+      <label class="campo" for="temaConfigJogador">Tema</label>
+      <select id="temaConfigJogador"><option value="escuro">Escuro</option><option value="claro">Claro</option></select>
+      <button type="submit" id="salvarConfigJogador">Salvar configurações</button>
+      <p class="retorno-config" id="retornoConfigJogador" role="status" aria-live="polite"></p>
+    </form>
+  </div>
   <button class="perigo" onclick="sair()">Sair da conta</button>
 </section>
 
@@ -826,7 +919,7 @@ small{color:var(--texto2)}
       <h2 id="boasVindasAdmin"></h2>
       <span class="etiqueta dourado">★ ADMINISTRADOR</span>
     </div>
-    <div class="icone-perfil">🛡️</div>
+    <div class="icone-perfil" id="avatarAdmin">🛡️</div>
   </div>
 
   <div class="card destaque" id="inicioAdmin">
@@ -862,6 +955,25 @@ small{color:var(--texto2)}
     <div id="listaPagamentos"></div>
   </div>
 
+
+  <div class="card sorteio-card" id="sorteioAdmin">
+    <h3>⚽ Sorteio dos times</h3>
+    <p class="sorteio-ajuda">Digite ou cole exatamente 20 nomes, um por linha. Use sobrenomes quando houver nomes iguais. O sorteio divide os jogadores em quatro times de cinco.</p>
+    <label for="nomesSorteio">Lista de jogadores</label>
+    <textarea id="nomesSorteio" rows="10" maxlength="2020" placeholder="Nome do jogador 1&#10;Nome do jogador 2&#10;Nome do jogador 3" oninput="atualizarListaSorteio()"></textarea>
+    <div class="sorteio-contador"><span>Azul, vermelho, preto e amarelo</span><strong id="contadorSorteio">0 / 20</strong></div>
+    <div class="sorteio-acoes">
+      <button id="botaoSortear" type="button" onclick="sortearTimes()" disabled>Sortear times</button>
+      <button id="botaoPublicarSorteio" type="button" onclick="publicarSorteio()" disabled>Publicar resultado</button>
+    </div>
+    <p id="statusSorteioAdmin" class="sorteio-status" role="status" aria-live="polite"></p>
+    <div id="previaSorteioAdmin" class="times-grid" aria-live="polite"></div>
+    <h4>Último resultado publicado</h4>
+    <p id="dataSorteioAdmin" class="sorteio-publicado" role="status">Nenhum resultado carregado.</p>
+    <div id="timesAdmin" class="times-grid"></div>
+    <button class="secundario" type="button" onclick="carregarSorteio(true)">Atualizar resultado</button>
+  </div>
+
   <div class="card" id="avisosAdmin">
     <h3>📢 Publicar aviso</h3>
     <input id="tituloAviso" placeholder="Título do aviso">
@@ -879,6 +991,36 @@ small{color:var(--texto2)}
     <div id="listaAvisosAdmin"></div>
   </div>
 
+
+  <div class="card configuracoes" id="configAdmin">
+    <h3>⚙️ Configurações</h3>
+    <form onsubmit="event.preventDefault(); salvarConfiguracoes('Admin')">
+      <h4>Meu perfil</h4>
+      <div class="foto-perfil">
+        <div class="miniatura" id="previewAdmin">👤</div>
+        <div class="foto-acoes">
+          <label class="campo" for="fotoAdmin">Foto de perfil</label>
+          <input type="file" id="fotoAdmin" accept="image/jpeg,image/png,image/webp" onchange="selecionarFoto('Admin')">
+          <button type="button" class="secundario" onclick="removerFoto('Admin')">Remover foto</button>
+        </div>
+      </div>
+      <p class="ajuda-config">Opcional: a foto fica em um armazenamento público. Use uma imagem que você se sinta confortável em compartilhar. JPG, PNG ou WebP até 2 MB.</p>
+      <label class="campo" for="nomeConfigAdmin">Nome</label>
+      <input id="nomeConfigAdmin" required maxlength="80" autocomplete="name">
+      <label class="campo" for="emailConfigAdmin">E-mail da conta</label>
+      <input id="emailConfigAdmin" type="email" readonly>
+      <h4>Notificações</h4>
+      <label class="linha-config">Lembretes de jogos <input type="checkbox" id="jogosConfigAdmin"></label>
+      <label class="linha-config">Atualizações de pagamentos <input type="checkbox" id="pagamentosConfigAdmin"></label>
+      <label class="linha-config">Novos avisos <input type="checkbox" id="avisosConfigAdmin"></label>
+      <p class="ajuda-config">As notificações aparecem dentro do site enquanto ele está aberto. Não são notificações push com o site fechado.</p>
+      <h4>Aparência</h4>
+      <label class="campo" for="temaConfigAdmin">Tema</label>
+      <select id="temaConfigAdmin"><option value="escuro">Escuro</option><option value="claro">Claro</option></select>
+      <button type="submit" id="salvarConfigAdmin">Salvar configurações</button>
+      <p class="retorno-config" id="retornoConfigAdmin" role="status" aria-live="polite"></p>
+    </form>
+  </div>
   <button class="perigo" onclick="sair()">Sair da conta</button>
 </section>
 
@@ -889,12 +1031,13 @@ small{color:var(--texto2)}
   <button onclick="irPara('presencaJogador',this)">
     <span>⚽</span>Presença
   </button>
-  <button onclick="irPara('pagamentoJogador',this)">
-    <span>💰</span>Pagamentos
+  <button onclick="irPara('sorteioJogador',this);carregarSorteio()">
+    <span>⚽</span>Sorteio
   </button>
   <button onclick="irPara('avisosJogadorCard',this)">
     <span>📢</span>Avisos
   </button>
+  <button onclick="irPara('configJogador',this)"><span>⚙️</span>Config. </button>
 </nav>
 
 <nav id="menuAdmin" class="menu-inferior oculto">
@@ -910,9 +1053,11 @@ small{color:var(--texto2)}
   <button onclick="irPara('presencasAdmin',this)">
     <span>⚽</span>Presenças
   </button>
+  <button onclick="irPara('sorteioAdmin',this);carregarSorteio()"><span>⚽</span>Sorteio</button>
   <button onclick="irPara('avisosAdmin',this)">
     <span>📢</span>Avisos
   </button>
+  <button onclick="irPara('configAdmin',this)"><span>⚙️</span>Config. </button>
 </nav>
 
 <div class="rodape">
@@ -1070,7 +1215,7 @@ async function carregarPainel(){
 
   const {data,error} = await banco
     .from("profiles")
-    .select("nome,is_admin")
+    .select("nome,is_admin,avatar_url,notificar_jogos,notificar_pagamentos,notificar_avisos,tema")
     .eq("id",usuarioAtual.id)
     .single();
 
@@ -1083,6 +1228,8 @@ async function carregarPainel(){
   }
 
   perfilAtual = data;
+  preencherConfiguracoes();
+  estadoAlertas = null;
 
   if(data.is_admin){
     document.getElementById("painelAdmin").classList.remove("oculto");
@@ -1104,6 +1251,8 @@ async function carregarPainel(){
 
   atualizarLembrete();
   atualizarContagem();
+  verificarAlertas();
+  await carregarSorteio();
   mensagem("Conectado.");
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -1153,7 +1302,7 @@ function atualizarLembrete(){
 
   let texto = "";
 
-  if(diaJogo && minutos >= 1080 && minutos < 1260){
+  if(perfilAtual?.notificar_jogos !== false && diaJogo && minutos >= 1080 && minutos < 1260){
     texto = "🔔 Hoje tem futebol! O jogo começa às 20h.";
   }else{
     const proximo = proximaQuinta();
@@ -1369,6 +1518,10 @@ async function sair(){
 
   usuarioAtual=null;
   perfilAtual=null;
+  estadoAlertas=null;
+  limparSorteio();
+  document.body.classList.remove("tema-claro");
+  document.getElementById("alertaPreferencias").classList.add("oculto");
 
   esconderTelas();
   mostrarLogin();
@@ -1386,7 +1539,307 @@ async function iniciar(){
   }
 }
 
+
+const fotosEscolhidas = {Jogador:null, Admin:null};
+const fotosRemovidas = {Jogador:false, Admin:false};
+const previewsTemporarios = {Jogador:null, Admin:null};
+let estadoAlertas = null;
+let consultandoAlertas = false;
+
+function fotoValida(url){
+  if(!url) return false;
+  try{
+    const u = new URL(url);
+    return u.origin === new URL(SUPABASE_URL).origin && u.pathname.startsWith('/storage/v1/object/public/fotos-perfil/');
+  }catch{ return false; }
+}
+function mostrarFoto(id,url,fallback='👤'){
+  const el = document.getElementById(id);
+  el.textContent = fallback;
+  if(!url) return;
+  const img = document.createElement('img');
+  img.alt = 'Foto de perfil';
+  img.src = url;
+  img.onerror = ()=>{el.textContent=fallback;};
+  el.replaceChildren(img);
+}
+function limparPreview(role){
+  if(previewsTemporarios[role]) URL.revokeObjectURL(previewsTemporarios[role]);
+  previewsTemporarios[role]=null;
+}
+function preencherConfiguracoes(){
+  const p=perfilAtual;
+  if(!p || !usuarioAtual) return;
+  const url=fotoValida(p.avatar_url)?p.avatar_url:null;
+  for(const role of ['Jogador','Admin']){
+    limparPreview(role);
+    fotosEscolhidas[role]=null;
+    fotosRemovidas[role]=false;
+    document.getElementById('foto'+role).value='';
+    document.getElementById('nomeConfig'+role).value=p.nome||'';
+    document.getElementById('emailConfig'+role).value=usuarioAtual.email||'';
+    document.getElementById('jogosConfig'+role).checked=p.notificar_jogos!==false;
+    document.getElementById('pagamentosConfig'+role).checked=p.notificar_pagamentos!==false;
+    document.getElementById('avisosConfig'+role).checked=p.notificar_avisos!==false;
+    document.getElementById('temaConfig'+role).value=p.tema==='claro'?'claro':'escuro';
+    document.getElementById('retornoConfig'+role).textContent='';
+    mostrarFoto('preview'+role,url);
+    mostrarFoto('avatar'+role,url,role==='Admin'?'🛡️':'👤');
+  }
+  document.body.classList.toggle('tema-claro',p.tema==='claro');
+  document.getElementById('boasVindas').textContent='Olá, '+p.nome+'!';
+  document.getElementById('boasVindasAdmin').textContent='Olá, '+p.nome+'!';
+}
+function selecionarFoto(role){
+  const input=document.getElementById('foto'+role);
+  const file=input.files[0];
+  if(!file) return;
+  const retorno=document.getElementById('retornoConfig'+role);
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>2*1024*1024){
+    input.value='';
+    retorno.textContent='Escolha uma imagem JPG, PNG ou WebP de até 2 MB.';
+    return;
+  }
+  limparPreview(role);
+  fotosEscolhidas[role]=file;
+  fotosRemovidas[role]=false;
+  previewsTemporarios[role]=URL.createObjectURL(file);
+  mostrarFoto('preview'+role,previewsTemporarios[role]);
+  retorno.textContent='Foto selecionada. Salve para confirmar.';
+}
+function removerFoto(role){
+  limparPreview(role);
+  fotosEscolhidas[role]=null;
+  fotosRemovidas[role]=true;
+  document.getElementById('foto'+role).value='';
+  mostrarFoto('preview'+role,null);
+  document.getElementById('retornoConfig'+role).textContent='Salve para confirmar a remoção.';
+}
+function caminhoFoto(url,id){
+  if(!fotoValida(url)) return null;
+  const path=new URL(url).pathname.split('/storage/v1/object/public/fotos-perfil/')[1];
+  return path && path.startsWith(id+'/') ? path : null;
+}
+async function salvarConfiguracoes(role){
+  if(!usuarioAtual || !perfilAtual) return;
+  const uid=usuarioAtual.id;
+  const btn=document.getElementById('salvarConfig'+role);
+  const retorno=document.getElementById('retornoConfig'+role);
+  const nome=document.getElementById('nomeConfig'+role).value.trim();
+  if(!nome||nome.length>80){retorno.textContent='Informe um nome de até 80 caracteres.';return;}
+  btn.disabled=true;
+  retorno.textContent='Salvando...';
+  let novaFoto=null;
+  let gravou=false;
+  const antiga=perfilAtual.avatar_url;
+  try{
+    const dados={
+      nome,
+      notificar_jogos:document.getElementById('jogosConfig'+role).checked,
+      notificar_pagamentos:document.getElementById('pagamentosConfig'+role).checked,
+      notificar_avisos:document.getElementById('avisosConfig'+role).checked,
+      tema:document.getElementById('temaConfig'+role).value==='claro'?'claro':'escuro'
+    };
+    if(fotosEscolhidas[role]){
+      const file=fotosEscolhidas[role];
+      const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];
+      novaFoto=uid+'/'+crypto.randomUUID()+'.'+ext;
+      const {error}=await banco.storage.from('fotos-perfil').upload(novaFoto,file,{contentType:file.type,upsert:false});
+      if(error){novaFoto=null;throw error;}
+      dados.avatar_url=banco.storage.from('fotos-perfil').getPublicUrl(novaFoto).data.publicUrl;
+    }else if(fotosRemovidas[role]){dados.avatar_url=null;}
+    const {data,error}=await banco.from('profiles').update(dados).eq('id',uid)
+      .select('nome,is_admin,avatar_url,notificar_jogos,notificar_pagamentos,notificar_avisos,tema').single();
+    if(error) throw error;
+    gravou=true;
+    if(usuarioAtual?.id!==uid) return;
+    perfilAtual=data;
+    preencherConfiguracoes();
+    atualizarLembrete();
+    estadoAlertas=null;
+    document.getElementById('alertaPreferencias').classList.add('oculto');
+    retorno.textContent='✓ Configurações salvas com sucesso!';
+    if(dados.avatar_url!==undefined && antiga!==dados.avatar_url){
+      const path=caminhoFoto(antiga,uid);
+      if(path){
+        const {error:erroRemocao}=await banco.storage.from('fotos-perfil').remove([path]);
+        if(erroRemocao) retorno.textContent='Configurações salvas, mas não foi possível apagar a foto antiga do armazenamento.';
+      }
+    }
+  }catch(error){
+    if(novaFoto && !gravou) await banco.storage.from('fotos-perfil').remove([novaFoto]).catch(()=>{});
+    retorno.textContent='Não foi possível salvar: '+(error.message||'erro desconhecido');
+  }finally{btn.disabled=false;}
+}
+async function verificarAlertas(){
+  if(!usuarioAtual||!perfilAtual||consultandoAlertas) return;
+  const uid=usuarioAtual.id;
+  consultandoAlertas=true;
+  try{
+    const tarefas=[
+      banco.from('avisos').select('id,titulo').order('criado_em',{ascending:false}).limit(20),
+      banco.from('pagamentos').select('id,pago').eq('jogador_id',uid).order('id',{ascending:false}).limit(20)
+    ];
+    const [a,p]=await Promise.all(tarefas);
+    if(usuarioAtual?.id!==uid||a.error||p.error) return;
+    const avisos=new Set(a.data.map(x=>String(x.id)));
+    const pagamentos=new Map(p.data.map(x=>[String(x.id),x.pago]));
+    if(estadoAlertas?.uid===uid){
+      const textos=[];
+      if(perfilAtual.notificar_avisos!==false&&a.data.some(x=>!estadoAlertas.avisos.has(String(x.id)))) textos.push('📢 Há novos avisos no site.');
+      if(perfilAtual.notificar_pagamentos!==false&&p.data.some(x=>estadoAlertas.pagamentos.get(String(x.id))!==x.pago)) textos.push('💰 Seu pagamento foi atualizado.');
+      if(textos.length){
+        const box=document.getElementById('alertaPreferencias');
+        box.textContent=textos.join(' ');
+        box.classList.remove('oculto');
+      }
+    }
+    estadoAlertas={uid,avisos,pagamentos};
+  }catch{}finally{consultandoAlertas=false;}
+}
+
+
+// Sorteios: o banco aplica as permissões de publicação, além da validação do site.
+const coresSorteio = ['azul','vermelho','preto','amarelo'];
+const nomesCores = ['Azul','Vermelho','Preto','Amarelo'];
+let rascunhoSorteio=null;
+let publicandoSorteio=false;
+let carregandoSorteio=false;
+let versaoConsultaSorteio=0;
+function lerNomesSorteio(){
+  return document.getElementById('nomesSorteio').value.split(/\r?\n/).map(n=>n.trim().replace(/\s+/g,' ')).filter(Boolean);
+}
+function validarNomesSorteio(nomes){
+  if(nomes.length!==20) return 'Insira exatamente 20 jogadores.';
+  if(nomes.some(n=>n.length>80)) return 'Cada nome deve ter até 80 caracteres.';
+  if(new Set(nomes.map(n=>n.toLocaleLowerCase('pt-BR'))).size!==20) return 'Há nomes repetidos. Diferencie-os com sobrenomes.';
+  return '';
+}
+function atualizarListaSorteio(){
+  const nomes=lerNomesSorteio();
+  const erro=validarNomesSorteio(nomes);
+  rascunhoSorteio=null;
+  document.getElementById('contadorSorteio').textContent=nomes.length+' / 20';
+  document.getElementById('botaoSortear').disabled=!!erro||publicandoSorteio;
+  document.getElementById('botaoSortear').textContent='Sortear times';
+  document.getElementById('botaoPublicarSorteio').disabled=true;
+  document.getElementById('previaSorteioAdmin').replaceChildren();
+  document.getElementById('statusSorteioAdmin').textContent=nomes.length===20?erro:'';
+}
+function numeroAleatorio(max){
+  const limite=Math.floor(4294967296/max)*max;
+  const buffer=new Uint32Array(1);
+  do{crypto.getRandomValues(buffer);}while(buffer[0]>=limite);
+  return buffer[0]%max;
+}
+function montarTimes(nomes){
+  const lista=[...nomes];
+  for(let i=lista.length-1;i>0;i--){
+    const j=numeroAleatorio(i+1);
+    [lista[i],lista[j]]=[lista[j],lista[i]];
+  }
+  return coresSorteio.map((_,i)=>lista.slice(i*5,i*5+5));
+}
+function mostrarTimes(id,times){
+  const destino=document.getElementById(id);
+  destino.replaceChildren();
+  if(!Array.isArray(times)||times.length!==4||times.some(t=>!Array.isArray(t)||t.length!==5||t.some(n=>typeof n!=='string'))) return;
+  times.forEach((time,i)=>{
+    const card=document.createElement('section');
+    card.className='time-sorteado time-'+coresSorteio[i];
+    const titulo=document.createElement('h4');
+    titulo.textContent='Time '+nomesCores[i];
+    const total=document.createElement('small');
+    total.textContent='5 jogadores';
+    titulo.appendChild(total);
+    const lista=document.createElement('ol');
+    time.forEach(nome=>{
+      const item=document.createElement('li');
+      item.textContent=nome;
+      lista.appendChild(item);
+    });
+    card.append(titulo,lista);
+    destino.appendChild(card);
+  });
+}
+function sortearTimes(){
+  if(!usuarioAtual||!perfilAtual?.is_admin||publicandoSorteio) return;
+  const nomes=lerNomesSorteio(),erro=validarNomesSorteio(nomes);
+  const status=document.getElementById('statusSorteioAdmin');
+  if(erro){status.textContent=erro;return;}
+  rascunhoSorteio=montarTimes(nomes);
+  mostrarTimes('previaSorteioAdmin',rascunhoSorteio);
+  document.getElementById('botaoSortear').textContent='Refazer sorteio';
+  document.getElementById('botaoPublicarSorteio').disabled=false;
+  status.textContent='Prévia pronta. Os jogadores só verão os times depois de publicar.';
+}
+async function publicarSorteio(){
+  if(!usuarioAtual||!perfilAtual?.is_admin||!rascunhoSorteio||publicandoSorteio) return;
+  if(!confirm('Publicar estes quatro times? O resultado anterior será substituído.')) return;
+  const uid=usuarioAtual.id;
+  const times=rascunhoSorteio.map(time=>[...time]);
+  const status=document.getElementById('statusSorteioAdmin');
+  const publicar=document.getElementById('botaoPublicarSorteio');
+  const sortear=document.getElementById('botaoSortear');
+  const campo=document.getElementById('nomesSorteio');
+  publicandoSorteio=true;
+  ++versaoConsultaSorteio;
+  publicar.disabled=sortear.disabled=campo.disabled=true;
+  status.textContent='Publicando...';
+  let sucesso=false;
+  try{
+    const {data,error}=await banco.from('fsa_sorteios').upsert({id:1,times},{onConflict:'id'}).select('times,publicado_em').single();
+    if(error) throw error;
+    if(usuarioAtual?.id!==uid)return;
+    sucesso=true;
+    atualizarResultadoSorteio(data);
+    status.textContent='✓ Sorteio publicado! Os jogadores já podem consultar o resultado.';
+  }catch(error){
+    if(usuarioAtual?.id===uid)status.textContent='Não foi possível publicar: '+(error.message||'erro desconhecido');
+  }finally{
+    publicandoSorteio=false;
+    campo.disabled=false;
+    if(usuarioAtual?.id===uid){
+      sortear.disabled=!!validarNomesSorteio(lerNomesSorteio());
+      publicar.disabled=sucesso||!rascunhoSorteio;
+    }
+  }
+}
+function atualizarResultadoSorteio(data){
+  const texto=data?'Publicado em '+new Date(data.publicado_em).toLocaleString('pt-BR',{timeZone:'America/Belem'}):'Nenhum sorteio publicado ainda.';
+  for(const role of ['Jogador','Admin']){
+    document.getElementById('dataSorteio'+role).textContent=texto;
+    mostrarTimes('times'+role,data?.times);
+  }
+}
+async function carregarSorteio(manual=false){
+  if(!usuarioAtual||!perfilAtual||carregandoSorteio||publicandoSorteio)return;
+  const uid=usuarioAtual.id;
+  const versao=++versaoConsultaSorteio;
+  carregandoSorteio=true;
+  try{
+    const {data,error}=await banco.from('fsa_sorteios').select('times,publicado_em').eq('id',1).maybeSingle();
+    if(usuarioAtual?.id!==uid||versao!==versaoConsultaSorteio)return;
+    if(error)throw error;
+    atualizarResultadoSorteio(data);
+  }catch(error){
+    if(usuarioAtual?.id!==uid||versao!==versaoConsultaSorteio)return;
+    for(const role of ['Jogador','Admin']){
+      document.getElementById('dataSorteio'+role).textContent='Não foi possível atualizar o sorteio. Tente novamente.';
+    }
+    if(manual)alert('Erro ao consultar sorteio: '+(error.message||'erro desconhecido'));
+  }finally{carregandoSorteio=false;}
+}
+function limparSorteio(){
+  ++versaoConsultaSorteio;
+  document.getElementById('nomesSorteio').value='';
+  atualizarListaSorteio();
+  atualizarResultadoSorteio(null);
+}
+
 iniciar();
+setInterval(verificarAlertas,60000);
+setInterval(carregarSorteio,30000);
 
 setInterval(()=>{
   if(usuarioAtual){
