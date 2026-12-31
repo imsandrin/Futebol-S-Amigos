@@ -248,7 +248,13 @@ body:has(#login:not(.oculto)) .topo,body:has(#cadastro:not(.oculto)) .topo{displ
   </div></div>
 
   <div class="card" id="jogadoresAdmin">
-    <h3>Jogadores cadastrados</h3>
+    <h3>Gerenciar participantes</h3>
+    <p id="resumoParticipantes" aria-live="polite"></p>
+    <label for="buscaParticipante">Buscar por nome ou cargo</label>
+    <input id="buscaParticipante" type="search" placeholder="Buscar participante" oninput="renderizarParticipantes()">
+    <label for="filtroParticipante">Participação</label>
+    <select id="filtroParticipante" onchange="renderizarParticipantes()"><option value="ativos">Ativos</option><option value="removidos">Removidos</option><option value="todos">Todos</option></select>
+    <datalist id="cargosClube"><option value="Jogador"><option value="Capitão"><option value="Vice-capitão"><option value="Presidente"><option value="Vice-presidente"><option value="Tesoureiro"><option value="Diretor"><option value="Organizador"></datalist>
     <div id="listaJogadores"></div>
   </div>
 
@@ -358,7 +364,7 @@ body:has(#login:not(.oculto)) .topo,body:has(#cadastro:not(.oculto)) .topo{displ
     <span aria-hidden="true">⌂</span>Início
   </button>
   <button data-aba="jogadoresAdmin" onclick="irPara('jogadoresAdmin',this)">
-    <span aria-hidden="true">◎</span>Jogadores
+    <span aria-hidden="true">◎</span>Participantes
   </button>
   <button data-aba="pagamentosAdmin" onclick="irPara('pagamentosAdmin',this)">
     <span aria-hidden="true">$</span>Pagamentos
@@ -697,35 +703,37 @@ async function carregarJogador(){
     `).join("") : "Nenhum aviso publicado.";
 }
 
+let participantesAdmin = [];
+let pagamentosParticipantesAdmin = [];
+let erroParticipantesAdmin = false;
+let erroHistoricoParticipantes = false;
 async function carregarAdmin(){
 
   const {data:jogadores,error:erroJogadores} = await banco
     .from("profiles")
-    .select("id,nome,is_admin")
+    .select("id,nome,is_admin,fsa_participantes(cargo,ativo)")
     .order("nome");
 
-  const listaDeJogadores = jogadores || [];
+  const listaDeJogadores = (jogadores || []).map(j=>{
+    const ficha = Array.isArray(j.fsa_participantes) ? j.fsa_participantes[0] : j.fsa_participantes;
+    return {...j,cargo:ficha?.cargo || "Jogador",ativo:ficha?.ativo !== false};
+  });
+  participantesAdmin=listaDeJogadores;
+  erroParticipantesAdmin=!!erroJogadores;
   const seletorJogador = document.getElementById("jogadorPagamento");
   const selecionado = seletorJogador.value;
   seletorJogador.replaceChildren(new Option(erroJogadores ? "Erro ao carregar jogadores" : "Selecione o jogador", ""));
-  listaDeJogadores.forEach(j => seletorJogador.add(new Option(j.nome || "Perfil sem nome", j.id)));
-  if(listaDeJogadores.some(j => j.id === selecionado)) seletorJogador.value = selecionado;
-
-  document.getElementById("listaJogadores").innerHTML =
-    erroJogadores ? "Erro ao carregar jogadores. Verifique as permissões." :
-    listaDeJogadores.length ? listaDeJogadores.map(j=>`
-      <div class="card">
-        <strong>👤 ${escapar(j.nome)}</strong><br>
-        <small>ID: ${escapar(j.id)}</small>
-        ${j.is_admin?"<br><span class='dourado'>★ Administrador</span>":""}
-      </div>
-    `).join("") : "Nenhum jogador cadastrado.";
+  listaDeJogadores.filter(j=>j.ativo).forEach(j=>seletorJogador.add(new Option(j.nome || "Perfil sem nome",j.id)));
+  if(listaDeJogadores.some(j=>j.id===selecionado && j.ativo)) seletorJogador.value=selecionado;
 
   const {data:pagamentos,error:erroPagamentos} = await banco
     .from("pagamentos")
     .select("id,jogador_id,valor,pago,tipo,mes_referencia")
     .order("id",{ascending:false});
 
+  pagamentosParticipantesAdmin=pagamentos || [];
+  erroHistoricoParticipantes=!!erroPagamentos;
+  renderizarParticipantes();
   document.getElementById("listaPagamentos").innerHTML =
     erroPagamentos ? "Erro ao carregar pagamentos." :
     pagamentos.length ? pagamentos.map(p=>`
@@ -779,6 +787,56 @@ async function carregarAdmin(){
         <p>${escapar(a.mensagem)}</p>
       </div>
     `).join("") : "Nenhum aviso publicado.";
+}
+
+function renderizarParticipantes(){
+  const lista=document.getElementById("listaJogadores");
+  if(!lista) return;
+  const filtro=document.getElementById("filtroParticipante").value;
+  const busca=document.getElementById("buscaParticipante").value.trim().toLocaleLowerCase("pt-BR");
+  const ativos=participantesAdmin.filter(j=>j.ativo).length;
+  document.getElementById("resumoParticipantes").textContent=erroParticipantesAdmin ? "" : ativos+" ativos · "+(participantesAdmin.length-ativos)+" removidos";
+  if(erroParticipantesAdmin){lista.textContent="Erro ao carregar participantes.";return;}
+  const filtrados=participantesAdmin.filter(j=>(filtro==="todos" || (filtro==="ativos" ? j.ativo : !j.ativo)) && (j.nome+" "+j.cargo).toLocaleLowerCase("pt-BR").includes(busca));
+  lista.innerHTML=filtrados.length ? filtrados.map(j=>{
+    const id=escapar(j.id);
+    const pagamentos=pagamentosParticipantesAdmin.filter(p=>p.jogador_id===j.id);
+    const pendentes=pagamentos.filter(p=>!p.pago);
+    return `<div class="card">
+      <strong>${escapar(j.nome)}</strong>
+      <p>${j.is_admin ? "Administrador do site · " : ""}${j.ativo ? "Ativo" : "Removido da lista"} · ${escapar(j.cargo)}</p>
+      <label for="cargo-${id}">Cargo no clube</label>
+      <input id="cargo-${id}" maxlength="60" value="${escapar(j.cargo)}" list="cargosClube">
+      <button class="secundario" onclick="salvarCargoParticipante('${id}')">Salvar cargo</button>
+      <p>${erroHistoricoParticipantes ? "Histórico indisponível" : pendentes.length+" pagamento(s) pendente(s) · "+formatarValorPagamento(pendentes.reduce((s,p)=>s+Number(p.valor||0),0))}</p>
+      ${j.ativo ? `<button onclick="pagamentoDoParticipante('${id}')">Adicionar pagamento</button>` : ""}
+      <details><summary>Histórico de pagamentos (${pagamentos.length})</summary>
+      ${erroHistoricoParticipantes ? "Erro ao carregar." : pagamentos.length ? pagamentos.map(p=>`<div class="card"><strong>${rotuloPagamento(p)}</strong><br>${formatarValorPagamento(p.valor)} · ${p.pago?"Pago":"Pendente"}<button class="secundario" onclick="alternarPagamento(${p.id},${!p.pago})">Marcar como ${p.pago?"pendente":"pago"}</button></div>`).join("") : "Nenhum pagamento cadastrado."}</details>
+      ${j.is_admin ? "" : `<button class="secundario" onclick="alterarParticipante('${id}',${!j.ativo})">${j.ativo?"Remover da lista":"Reativar participante"}</button>`}
+    </div>`;
+  }).join("") : "Nenhum participante encontrado.";
+}
+async function salvarCargoParticipante(id){
+  const j=participantesAdmin.find(p=>p.id===id);
+  const cargo=document.getElementById("cargo-"+id)?.value.trim();
+  if(!perfilAtual?.is_admin || !j || !cargo || cargo.length>60) return alert("Informe um cargo válido.");
+  const {error}=await banco.from("fsa_participantes").upsert({jogador_id:id,cargo,ativo:j.ativo},{onConflict:"jogador_id"});
+  if(error) return alert("Erro ao salvar cargo: "+error.message);
+  await carregarAdmin();
+}
+async function alterarParticipante(id,ativo){
+  const j=participantesAdmin.find(p=>p.id===id);
+  if(!perfilAtual?.is_admin || !j || j.is_admin) return;
+  if(!ativo && !confirm("Remover "+j.nome+" da lista ativa? A conta e o histórico serão mantidos.")) return;
+  const {error}=await banco.from("fsa_participantes").upsert({jogador_id:id,ativo,cargo:j.cargo},{onConflict:"jogador_id"});
+  if(error) return alert("Erro ao atualizar participante: "+error.message);
+  await carregarAdmin();
+}
+function pagamentoDoParticipante(id){
+  if(!perfilAtual?.is_admin || !participantesAdmin.some(j=>j.id===id && j.ativo)) return;
+  abrirAba("pagamentosAdmin");
+  document.getElementById("jogadorPagamento").value=id;
+  document.getElementById("tipoPagamento").focus();
 }
 
 function formatarValorPagamento(valor){
