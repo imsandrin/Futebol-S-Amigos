@@ -98,6 +98,7 @@ body:has(#login:not(.oculto)) .topo,body:has(#cadastro:not(.oculto)) .topo{displ
 .participante-edicao details{margin:12px 0}
 .participante-edicao details summary{cursor:pointer;padding:10px 0;color:var(--texto)}
 .aviso-acoes{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}.aviso-acao{width:auto;min-height:38px;margin:0;padding:8px 13px;font-size:13px}.aviso-contagem{font-size:13px;color:var(--texto2);margin-right:auto}.aviso-reacao.reagiu{border-color:#75f5a4;background:rgba(49,176,94,.18);color:var(--texto)}
+.sorteio-pagos-cabecalho{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}.sorteio-pagos-cabecalho h4{margin:0}.sorteio-pagos-lista{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}.sorteio-pagos-lista button{width:auto;max-width:100%;margin:0;padding:9px 12px;min-height:38px;font-size:13px;overflow-wrap:anywhere}.sorteio-pagos-lista button[aria-pressed="true"]{opacity:1;background:rgba(49,176,94,.15);color:var(--verde-claro);border:1px solid var(--verde-claro)}
 </style>
 </head>
 
@@ -295,7 +296,10 @@ body:has(#login:not(.oculto)) .topo,body:has(#cadastro:not(.oculto)) .topo{displ
   <div class="card sorteio-card" id="sorteioAdmin">
     <h3>Sorteio dos times</h3>
     <p class="sorteio-ajuda">Digite ou cole exatamente 20 nomes, um por linha. Use sobrenomes quando houver nomes iguais. O sorteio divide os jogadores em quatro times de cinco.</p>
-    <label for="nomesSorteio">Lista de jogadores</label>
+    <div class="sorteio-pagos-cabecalho"><h4>Jogadores com pagamento confirmado</h4><button type="button" class="secundario aviso-acao" onclick="carregarAdmin()">Atualizar</button></div>
+    <p class="sorteio-ajuda">Toque nos nomes para incluir na lista. Considera o último pagamento de futebol registrado, não a mensalidade da confraternização.</p>
+    <div id="jogadoresPagosSorteio" class="sorteio-pagos-lista" aria-live="polite">Carregando jogadores...</div>
+    <label for="nomesSorteio">Lista de jogadores (também pode digitar)</label>
     <textarea id="nomesSorteio" rows="10" maxlength="2020" placeholder="Nome do jogador 1&#10;Nome do jogador 2&#10;Nome do jogador 3" oninput="atualizarListaSorteio()"></textarea>
     <div class="sorteio-contador"><span>Azul, vermelho, preto e amarelo</span><strong id="contadorSorteio">0 / 20</strong></div>
     <div class="sorteio-acoes">
@@ -449,7 +453,7 @@ function irPara(id,botao){
  botao.closest('nav').querySelectorAll('button').forEach(b=>{b.classList.toggle('ativo',b===botao);if(b===botao)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  window.scrollTo({top:0,behavior:'instant'});
  if(id==="avisosAdmin" || id==="avisosJogadorCard") carregarAvisos(id==="avisosAdmin");
- if((id==="pagamentosAdmin" || id==="presencasAdmin") && perfilAtual?.is_admin) carregarAdmin();
+ if((id==="pagamentosAdmin" || id==="presencasAdmin" || id==="sorteioAdmin") && perfilAtual?.is_admin) carregarAdmin();
 }
 function abrirAba(id){const menu=document.querySelector("nav:not(.oculto)"); const botao=menu && Array.from(menu.querySelectorAll("button[data-aba]")).find(b=>b.dataset.aba===id); if(botao)botao.click();}
 function abrirInicio(tipo){irPara('inicio'+tipo,document.querySelector('#menu'+tipo+' button'));}
@@ -759,6 +763,7 @@ async function carregarAdmin(){
   document.getElementById("resumoPagamentosPresentes").textContent=erroPresencas ? "Não foi possível consultar as confirmações." : "Confirmados para "+dia+"/"+mes+"/"+ano+": "+confirmados.size+" · Histórico preservado na ficha dos participantes.";
   pagamentosParticipantesAdmin=pagamentos || [];
   erroHistoricoParticipantes=!!erroPagamentos;
+  atualizarJogadoresPagosSorteio();
   renderizarParticipantes();
   document.getElementById("listaPagamentos").innerHTML =
     erroPagamentos || erroPresencas ? "Erro ao carregar pagamentos dos jogadores confirmados." :
@@ -1197,6 +1202,51 @@ function validarNomesSorteio(nomes){
   if(new Set(nomes.map(n=>n.toLocaleLowerCase('pt-BR'))).size!==20) return 'Há nomes repetidos. Diferencie-os com sobrenomes.';
   return '';
 }
+function normalizarNomeSorteio(nome){
+  return String(nome||"").trim().replace(/\s+/g," ").toLocaleLowerCase("pt-BR");
+}
+function jogadoresPagosSorteio(jogadores,pagamentos){
+  const ultimos=new Map();
+  for(const p of pagamentos){
+    if(p.tipo==="confraternizacao" || ultimos.has(p.jogador_id)) continue;
+    ultimos.set(p.jogador_id,p);
+  }
+  return jogadores.filter(j=>j.ativo && ultimos.get(j.id)?.pago===true && normalizarNomeSorteio(j.nome));
+}
+function atualizarJogadoresPagosSorteio(){
+  const lista=document.getElementById("jogadoresPagosSorteio");
+  lista.replaceChildren();
+  if(!usuarioAtual || !perfilAtual?.is_admin) return;
+  if(erroParticipantesAdmin || erroHistoricoParticipantes){lista.textContent="Não foi possível consultar os pagamentos.";return;}
+  const nomesAtuais=new Set(lerNomesSorteio().map(normalizarNomeSorteio));
+  const pagos=jogadoresPagosSorteio(participantesAdmin,pagamentosParticipantesAdmin);
+  if(!pagos.length){lista.textContent="Nenhum jogador com pagamento confirmado.";return;}
+  const nomesUsados=new Set();
+  for(const j of pagos){
+    const base=j.nome.trim().replace(/\s+/g," ");
+    let nome=base, ordem=2;
+    while(nomesUsados.has(normalizarNomeSorteio(nome))) nome=base+" ("+(ordem++)+")";
+    nomesUsados.add(normalizarNomeSorteio(nome));
+    const selecionado=nomesAtuais.has(normalizarNomeSorteio(nome));
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.className="secundario";
+    btn.setAttribute("aria-pressed",String(selecionado));
+    btn.textContent=(selecionado?"✓ ":"+ ")+nome;
+    btn.disabled=publicandoSorteio;
+    btn.addEventListener("click",()=>{
+      if(publicandoSorteio||!perfilAtual?.is_admin) return;
+      const campo=document.getElementById("nomesSorteio");
+      const nomes=lerNomesSorteio();
+      const normal=normalizarNomeSorteio(nome);
+      const jaExiste=nomes.some(n=>normalizarNomeSorteio(n)===normal);
+      if(!jaExiste && nomes.length>=20){alert("A lista já tem 20 jogadores. Retire um nome primeiro.");return;}
+      campo.value=(jaExiste?nomes.filter(n=>normalizarNomeSorteio(n)!==normal):[...nomes,nome]).join("\n");
+      atualizarListaSorteio();
+    });
+    lista.appendChild(btn);
+  }
+}
 function atualizarListaSorteio(){
   const nomes=lerNomesSorteio();
   const erro=validarNomesSorteio(nomes);
@@ -1207,6 +1257,7 @@ function atualizarListaSorteio(){
   document.getElementById('botaoPublicarSorteio').disabled=true;
   document.getElementById('previaSorteioAdmin').replaceChildren();
   document.getElementById('statusSorteioAdmin').textContent=nomes.length===20?erro:'';
+  atualizarJogadoresPagosSorteio();
 }
 function numeroAleatorio(max){
   const limite=Math.floor(4294967296/max)*max;
@@ -1267,6 +1318,7 @@ async function publicarSorteio(){
   publicandoSorteio=true;
   ++versaoConsultaSorteio;
   publicar.disabled=sortear.disabled=campo.disabled=true;
+  atualizarJogadoresPagosSorteio();
   status.textContent='Publicando...';
   let sucesso=false;
   try{
@@ -1281,6 +1333,7 @@ async function publicarSorteio(){
   }finally{
     publicandoSorteio=false;
     campo.disabled=false;
+    atualizarJogadoresPagosSorteio();
     if(usuarioAtual?.id===uid){
       sortear.disabled=!!validarNomesSorteio(lerNomesSorteio());
       publicar.disabled=sucesso||!rascunhoSorteio;
