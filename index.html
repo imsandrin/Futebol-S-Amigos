@@ -287,6 +287,7 @@ body:has(#login:not(.oculto)) .topo,body:has(#cadastro:not(.oculto)) .topo{displ
 
   <div class="card" id="pagamentosAdmin">
     <h3>Gerenciar pagamentos</h3>
+    <p id="resumoPagamentosPresentes"></p>
     <div id="listaPagamentos"></div>
   </div>
 
@@ -448,6 +449,7 @@ function irPara(id,botao){
  botao.closest('nav').querySelectorAll('button').forEach(b=>{b.classList.toggle('ativo',b===botao);if(b===botao)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  window.scrollTo({top:0,behavior:'instant'});
  if(id==="avisosAdmin" || id==="avisosJogadorCard") carregarAvisos(id==="avisosAdmin");
+ if((id==="pagamentosAdmin" || id==="presencasAdmin") && perfilAtual?.is_admin) carregarAdmin();
 }
 function abrirAba(id){const menu=document.querySelector("nav:not(.oculto)"); const botao=menu && Array.from(menu.querySelectorAll("button[data-aba]")).find(b=>b.dataset.aba===id); if(botao)botao.click();}
 function abrirInicio(tipo){irPara('inicio'+tipo,document.querySelector('#menu'+tipo+' button'));}
@@ -647,17 +649,34 @@ function atualizarLembrete(){
   });
 }
 
+function dataLocalISO(d){
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function periodoPresencaAtual(){
+  const agora=new Date();
+  const jogo=new Date(agora);
+  let dias=(4-agora.getDay()+7)%7;
+  if(dias===0 && agora.getHours()>=21) dias=7;
+  jogo.setDate(agora.getDate()+dias);
+  const inicio=new Date(jogo);
+  inicio.setDate(jogo.getDate()-6);
+  return {inicio:dataLocalISO(inicio),fim:dataLocalISO(jogo)};
+}
+function presencaDoPeriodo(p,periodo){
+  return p.confirmado===true && p.data_jogo>=periodo.inicio && p.data_jogo<=periodo.fim;
+}
 async function confirmarPresenca(){
-  const hoje = new Date();
-  const dataJogo = hoje.getFullYear()+"-"+
-    String(hoje.getMonth()+1).padStart(2,"0")+"-"+
-    String(hoje.getDate()).padStart(2,"0");
+  const periodo=periodoPresencaAtual();
+  const dataJogo=periodo.fim;
 
   const {data:existente,error:erroBusca} = await banco
     .from("presencas")
     .select("id")
     .eq("jogador_id",usuarioAtual.id)
-    .eq("data_jogo",dataJogo)
+    .gte("data_jogo",periodo.inicio)
+    .lte("data_jogo",periodo.fim)
+    .eq("confirmado",true)
+    .limit(1)
     .maybeSingle();
 
   if(erroBusca) return alert("Erro ao consultar presença.");
@@ -729,12 +748,21 @@ async function carregarAdmin(){
     .select("id,jogador_id,valor,pago,tipo,mes_referencia")
     .order("id",{ascending:false});
 
+  const {data:presencas,error:erroPresencas} = await banco
+    .from("presencas")
+    .select("id,jogador_id,data_jogo,confirmado")
+    .order("id",{ascending:false});
+  const periodo=periodoPresencaAtual();
+  const confirmados=new Set((presencas||[]).filter(p=>presencaDoPeriodo(p,periodo)).map(p=>p.jogador_id));
+  const pagamentosVisiveis=(pagamentos||[]).filter(p=>confirmados.has(p.jogador_id));
+  const [ano,mes,dia]=periodo.fim.split("-");
+  document.getElementById("resumoPagamentosPresentes").textContent=erroPresencas ? "Não foi possível consultar as confirmações." : "Confirmados para "+dia+"/"+mes+"/"+ano+": "+confirmados.size+" · Histórico preservado na ficha dos participantes.";
   pagamentosParticipantesAdmin=pagamentos || [];
   erroHistoricoParticipantes=!!erroPagamentos;
   renderizarParticipantes();
   document.getElementById("listaPagamentos").innerHTML =
-    erroPagamentos ? "Erro ao carregar pagamentos." :
-    pagamentos.length ? pagamentos.map(p=>`
+    erroPagamentos || erroPresencas ? "Erro ao carregar pagamentos dos jogadores confirmados." :
+    pagamentosVisiveis.length ? pagamentosVisiveis.map(p=>`
       <div class="card">
         <strong>${escapar(listaDeJogadores.find(j=>j.id===p.jogador_id)?.nome || (erroJogadores ? "Erro ao consultar perfil" : "Perfil não encontrado"))}</strong><br>
         ${rotuloPagamento(p)}<br>
@@ -743,16 +771,13 @@ async function carregarAdmin(){
         <strong style="color:${p.pago?'#75f5a4':'#f0c44f'}">
           ${p.pago?"Pago":"Pendente"}
         </strong>
-        <button onclick="alternarPagamento(${p.id},${!p.pago})">
+        <div class="aviso-acoes"><button class="secundario aviso-acao" onclick="alternarPagamento(${p.id},${!p.pago})">
           Marcar como ${p.pago?"pendente":"pago"}
-        </button>
+        </button><button class="perigo aviso-acao" data-id="${escapar(p.id)}" onclick="excluirRegistroAdmin(this,'pagamentos')">Excluir pagamento</button></div>
       </div>
-    `).join("") : "Nenhum pagamento cadastrado.";
+    `).join("") : "Nenhum pagamento cadastrado para os jogadores confirmados.";
 
-  const {data:presencas,error:erroPresencas} = await banco
-    .from("presencas")
-    .select("id,jogador_id,data_jogo,confirmado")
-    .order("id",{ascending:false});
+
 
   document.getElementById("listaPresencas").innerHTML =
     erroPresencas ? "Erro ao carregar presenças." :
@@ -768,6 +793,7 @@ async function carregarAdmin(){
           <small>ID: ${escapar(p.jogador_id)}</small><br>
           Data: ${escapar(p.data_jogo)}<br>
           ${p.confirmado?"✅ Confirmado":"Não confirmado"}
+          <div class="aviso-acoes"><button type="button" class="perigo aviso-acao" data-id="${escapar(p.id)}" onclick="excluirRegistroAdmin(this,'presencas')">Excluir presença</button></div>
         </div>
       `;
     }).join("") : "Nenhuma presença registrada.";
@@ -799,7 +825,7 @@ function renderizarParticipantes(){
       <p>${erroHistoricoParticipantes ? "Histórico indisponível" : pendentes.length+" pagamento(s) pendente(s) · "+formatarValorPagamento(pendentes.reduce((s,p)=>s+Number(p.valor||0),0))}</p>
       ${j.ativo ? `<button onclick="pagamentoDoParticipante('${id}')">Adicionar pagamento</button>` : ""}
       <details><summary>Histórico de pagamentos (${pagamentos.length})</summary>
-      ${erroHistoricoParticipantes ? "Erro ao carregar." : pagamentos.length ? pagamentos.map(p=>`<div class="card"><strong>${rotuloPagamento(p)}</strong><br>${formatarValorPagamento(p.valor)} · ${p.pago?"Pago":"Pendente"}<button class="secundario" onclick="alternarPagamento(${p.id},${!p.pago})">Marcar como ${p.pago?"pendente":"pago"}</button></div>`).join("") : "Nenhum pagamento cadastrado."}</details>
+      ${erroHistoricoParticipantes ? "Erro ao carregar." : pagamentos.length ? pagamentos.map(p=>`<div class="card"><strong>${rotuloPagamento(p)}</strong><br>${formatarValorPagamento(p.valor)} · ${p.pago?"Pago":"Pendente"}<button class="secundario" onclick="alternarPagamento(${p.id},${!p.pago})">Marcar como ${p.pago?"pendente":"pago"}</button><button type="button" class="perigo" data-id="${escapar(p.id)}" onclick="excluirRegistroAdmin(this,'pagamentos')">Excluir pagamento</button></div>`).join("") : "Nenhum pagamento cadastrado."}</details>
       ${j.is_admin ? "" : `<button class="secundario" onclick="alterarParticipante('${id}',${!j.ativo})">${j.ativo?"Remover da lista":"Reativar participante"}</button>`}
       <button class="secundario" onclick="this.closest('details.participante-linha').open=false">Fechar edição</button>
       </div>
@@ -865,6 +891,20 @@ async function adicionarPagamento(){
   alert("Pagamento adicionado!");
   document.getElementById("jogadorPagamento").value="";
   await carregarAdmin();
+}
+
+async function excluirRegistroAdmin(botao,tabela){
+  if(!usuarioAtual || !perfilAtual?.is_admin || botao.disabled || !["pagamentos","presencas"].includes(tabela)) return;
+  const pagamento=tabela==="pagamentos";
+  const aviso=pagamento ? "Excluir este registro de pagamento definitivamente? Isso não devolve dinheiro." : "Excluir esta presença definitivamente? O jogador poderá confirmá-la novamente.";
+  if(!confirm(aviso)) return;
+  botao.disabled=true;
+  try{
+    const {data,error}=await banco.from(tabela).delete().eq("id",botao.dataset.id).select("id");
+    if(error||!data?.length){alert("Não foi possível excluir o registro.");return;}
+    await carregarAdmin();
+  }catch{alert("Não foi possível excluir o registro.");}
+  finally{botao.disabled=false;}
 }
 
 async function alternarPagamento(id,pago){
