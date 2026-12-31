@@ -8,758 +8,70 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-:root{
-  --fundo:#08150e;
-  --fundo2:#0d2115;
-  --painel:#10291b;
-  --card:#153522;
-  --card2:#1b432b;
-  --verde:#21b65b;
-  --verde-claro:#43d77b;
-  --verde-brilho:#75f5a4;
-  --dourado:#e5b93e;
-  --vermelho:#d9364f;
-  --texto:#f4fff7;
-  --texto2:#a6c4af;
-  --borda:rgba(117,245,164,.13);
-  --sombra:0 18px 45px rgba(0,0,0,.22);
-  --raio:22px;
-}
 
-*{box-sizing:border-box}
+:root{color-scheme:dark;--fundo:#101614;--fundo2:#171f1c;--painel:#1b2420;--card:#1d2823;--card2:#25352c;--verde:#43b96a;--verde-claro:#81e79c;--verde-brilho:#b0f8c0;--dourado:#efc46e;--vermelho:#e66b75;--texto:#f3f6f2;--texto2:#a4b7a9;--borda:#34483b;--sombra:0 9px 28px #0002;--raio:16px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;padding:84px 30px 36px 252px;min-height:100vh;background:var(--fundo);color:var(--texto);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--verde-claro);outline-offset:3px}
+button{min-height:44px;width:100%;padding:11px 16px;margin:8px 0 0;background:var(--verde-claro);color:#112619;border-radius:10px;font-weight:750;box-shadow:none;transition:background .15s,transform .15s}
+button:hover{filter:brightness(1.07)}button:active{transform:translateY(1px)}button:disabled{opacity:.45;cursor:not-allowed}
+.secundario{background:transparent;color:var(--texto);border:1px solid var(--borda)}.perigo{background:#9b3440;color:#fff}
+input:not([type=checkbox]),textarea,select{display:block;width:100%;min-height:46px;padding:12px 13px;margin:7px 0 14px;border:1px solid var(--borda);border-radius:10px;background:var(--fundo2);color:var(--texto);min-width:0;font-size:15px}
+input::placeholder,textarea::placeholder{color:var(--texto2);opacity:.8}input[type=file]{font-size:12px;max-width:100%}input[type=checkbox]{width:20px;height:20px;accent-color:var(--verde)}
+label{font-weight:650}h1,h2,h3,h4,p{margin-top:0}h2{letter-spacing:-.035em}h3{letter-spacing:-.02em}p,small{color:var(--texto2)}hr{border:none;border-top:1px solid var(--borda);margin:20px 0}
+.container{width:100%;max-width:1280px;margin:auto}
+.topo{position:fixed;z-index:1100;left:0;right:0;top:0;height:64px;background:var(--painel);border-bottom:1px solid var(--borda);display:flex;align-items:center;gap:12px;padding:0 25px}
+.logo,.auth-mark{display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;background:var(--verde-claro);color:#173724;border-radius:10px;font-size:12px;font-weight:900;letter-spacing:-.05em}
+.nome-site{font-size:15px;font-weight:850;letter-spacing:.08em;line-height:1.2}
+.topo .topo-direita{margin-left:auto;display:flex;gap:10px;align-items:center}.topo .topo-direita button{margin:0;min-height:36px;width:auto;font-size:12px;padding:8px 13px}
+.subtitulo{display:none}#status{display:none}#alertaPreferencias{margin-bottom:14px}
+.menu-inferior{position:fixed;z-index:1000;left:0;top:64px;bottom:0;width:228px;background:var(--painel);border-right:1px solid var(--borda);display:flex;flex-direction:column;gap:5px;padding:24px 14px;overflow-y:auto}
+.menu-inferior button{min-height:48px;margin:0;display:flex;align-items:center;justify-content:flex-start;gap:13px;background:none;color:var(--texto2);font-size:14px;font-weight:650;padding:10px 14px;border-radius:9px;text-align:left;border-left:3px solid transparent}
+.menu-inferior button span{font-size:22px;width:24px;text-align:center;line-height:1}.menu-inferior button.ativo{border-left-color:var(--verde-claro);background:var(--card2);color:var(--verde-brilho)}
+.menu-inferior button:hover{background:var(--card2)}.oculto,.aba-escondida{display:none!important}
+#painelJogador,#painelAdmin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.cabecalho-painel{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--borda);padding:9px 0 19px;margin-bottom:2px}
+.cabecalho-painel h2{font-size:clamp(24px,3vw,36px);line-height:1.15;margin:3px 0 0}.cabecalho-painel small{font-size:12px;color:var(--texto2)}
+.icone-perfil{width:52px;height:52px;flex:0 0 auto;border:1px solid var(--borda);border-radius:50%;background:var(--card2);display:grid;place-items:center;overflow:hidden;font-size:23px}
+.icone-perfil img,.miniatura img{display:block;width:100%;height:100%;object-fit:cover}
+.etiqueta{display:inline-flex;align-items:center;font-size:10px;font-weight:800;letter-spacing:.07em;line-height:1.3;color:var(--verde-claro);margin:8px 0 0}.dourado{color:var(--dourado)!important}
+.card{border:1px solid var(--borda);border-radius:var(--raio);padding:22px;background:var(--card);min-width:0;overflow-wrap:anywhere;box-shadow:var(--sombra)}
+#painelJogador>.card,#painelAdmin>.card{grid-column:1/-1}.card h3{font-size:22px;margin:0 0 14px;color:var(--texto);font-weight:760}.card h4{font-size:16px;margin:16px 0 9px}
+.card p{margin:0 0 12px}.card .card{margin:8px 0;padding:14px 16px;background:var(--fundo2);border-radius:10px;box-shadow:none}
+.card .card h3{font-size:16px;margin:0 0 8px}.card .card p{margin-bottom:5px}.card .card button{width:auto;min-width:110px}
+.card.destaque{padding:0;background:var(--card);overflow:hidden}
+.partida-capa{position:relative;isolation:isolate;overflow:hidden;min-height:225px;padding:28px;color:#fff;background:linear-gradient(115deg,#11482f 0%,#296843 100%);display:flex;align-items:center}
+.partida-capa:after{content:"";position:absolute;z-index:-1;right:-7%;top:18%;width:56%;height:125%;border:2px solid #d0f0c747;border-radius:3px;transform:rotate(-15deg);background:radial-gradient(circle at center,transparent 0 15%,#ccf5d144 15.5% 16%,transparent 16.5%),linear-gradient(0deg,transparent 49.5%,#ccf5d144 50%,transparent 50.5%);box-shadow:inset 0 0 0 10px #b3e5bd16}
+.partida-capa .etiqueta{color:#cef5d5;margin:0 0 11px;font-size:12px}.partida-capa h2{font-size:clamp(30px,4vw,49px);line-height:1.06;margin:0 0 6px;letter-spacing:-.035em;color:#fff}.partida-capa h1{font-size:24px;line-height:1.1;color:#f3cb80;margin:0 0 10px;letter-spacing:0}.partida-capa p{color:#e0f0e3;margin:6px 0 0;font-size:13px}.partida-conteudo{padding:20px 24px}.partida-conteudo h3{font-size:15px;margin:0 0 12px}
+.contagem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}.contagem-item{background:var(--fundo2);border:1px solid var(--borda);border-radius:10px;padding:13px 4px;text-align:center}.contagem-item strong{display:block;font-size:26px;line-height:1;color:var(--verde-brilho);font-variant-numeric:tabular-nums}.contagem-item small{display:block;margin:6px 0 0;font-size:11px}
+#lembreteJogador,#lembreteAdmin{display:block;color:var(--texto2);font-size:12px;padding:0;margin:0 0 10px}
+.atalhos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}.atalhos button{margin:0;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px}.atalhos button.secundario{background:var(--fundo2)}
+#pagamentoJogador{background:var(--card)}.pix-valor{font-size:38px;color:var(--verde-brilho);font-weight:850;letter-spacing:-.04em;margin:8px 0 18px;text-align:left}.pix-beneficiario{font-weight:750;color:var(--texto);margin:4px 0 15px}.pix-chave{padding:13px;font:13px/1.5 ui-monospace,monospace;background:var(--fundo2);border:1px dashed var(--borda);border-radius:9px;word-break:break-all;margin:8px 0}
+#resultadoPresenca{margin:15px 0 0;color:var(--verde-claro);font-weight:650}.lista-vazia{font-size:14px;color:var(--texto2);padding:14px 0}
+.configuracoes{grid-column:1/-1}.configuracoes h4{font-size:17px;margin:28px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--borda)}.configuracoes label.campo{font-size:13px;color:var(--texto2);display:block;margin:8px 0 3px}
+.configuracoes .linha-config{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 0;border-bottom:1px solid var(--borda)}
+.configuracoes .foto-perfil{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:10px 0}.configuracoes .miniatura{width:84px;height:84px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--card2);font-size:32px}.configuracoes .foto-acoes{flex:1;min-width:155px}.configuracoes .foto-acoes button{width:auto}.configuracoes .ajuda-config{font-size:12px;color:var(--texto2)}.configuracoes .retorno-config{min-height:20px;margin:10px 0 0;font-size:13px}
+.alerta-config{padding:13px 16px;background:var(--card2);border:1px solid var(--borda);border-radius:10px;color:var(--texto)}
+.sorteio-card textarea{min-height:200px;resize:vertical;line-height:1.6}.sorteio-ajuda,.sorteio-status,.sorteio-publicado{color:var(--texto2);font-size:13px}.sorteio-acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sorteio-contador{display:flex;justify-content:space-between;gap:8px;margin:0 0 12px;color:var(--texto2);font-size:13px}.sorteio-contador strong{color:var(--verde-brilho)}.times-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.time-sorteado{border:1px solid var(--borda);background:var(--fundo2);border-radius:12px;overflow:hidden;min-width:0}.time-sorteado h4{margin:0;display:flex;justify-content:space-between;gap:6px;background:var(--time-cor);color:#fff;padding:10px 13px;font-size:15px}.time-sorteado h4 small{color:inherit;font-size:11px}.time-azul{--time-cor:#1958b8}.time-vermelho{--time-cor:#b63a42}.time-preto{--time-cor:#101110}.time-amarelo{--time-cor:#e8be4e}.time-amarelo h4{color:#291f05}.time-sorteado ol{color:var(--texto);margin:0;padding:8px 11px 8px 31px}.time-sorteado li{padding:7px 0;border-bottom:1px solid var(--borda);overflow-wrap:anywhere;font-size:14px}.time-sorteado li:last-child{border:0}
+#painelJogador>.perigo,#painelAdmin>.perigo{grid-column:1/-1;max-width:220px;justify-self:end}
+.rodape{text-align:center;color:var(--texto2);font-size:11px;letter-spacing:.05em;margin:28px 0 4px}
+body.tema-claro{color-scheme:light;--fundo:#eaf0ea;--fundo2:#f5f8f4;--painel:#fff;--card:#fff;--card2:#e5f0e5;--texto:#172c20;--texto2:#53695a;--borda:#c9d9cb;--verde-claro:#248347;--verde-brilho:#176c39;--dourado:#916b16}
+body.tema-claro button:not(.secundario):not(.perigo):not(.menu-inferior button){color:#fff}body.tema-claro .menu-inferior button.ativo{border-left-color:#248347}
+body:has(#login:not(.oculto)),body:has(#cadastro:not(.oculto)){color-scheme:dark;padding:24px 20px;display:grid;align-content:center;min-height:100vh;--texto:#f3f6f2;--texto2:#aebfb2;--fundo:#101614;--fundo2:#171f1c;--card:#1d2823;--borda:#34483b;--verde-claro:#81e79c;background:#101614}
+body:has(#login:not(.oculto)) .topo,body:has(#cadastro:not(.oculto)) .topo{display:none}
+.login-painel{max-width:980px;display:grid;grid-template-columns:1fr 1fr;border:1px solid #405345;border-radius:24px;overflow:hidden;background:#1d2823;margin:0 auto;box-shadow:0 30px 70px #0006}
+.auth-cover{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:42px;min-height:490px;padding:40px;background:linear-gradient(145deg,#32744a,#103a25);color:#fff}
+.auth-cover:after{content:"";position:absolute;z-index:-1;pointer-events:none;right:-20%;bottom:-27%;width:95%;height:80%;transform:rotate(-22deg);border:2px solid #c1edc447;background:radial-gradient(circle at center,transparent 0 21%,#c1edc44a 21.4% 22%,transparent 22.5%),linear-gradient(0deg,transparent 49.5%,#c1edc444 50%,transparent 50.5%);box-shadow:inset 0 0 0 12px #b0efd317}
+.auth-brand{display:flex;gap:10px;align-items:center;font-size:13px;font-weight:850;letter-spacing:.07em}.auth-mark{color:#173724;background:#b0f8c0}
+.auth-cover h1{font-size:clamp(32px,4vw,48px);margin:0 0 12px;line-height:1.06;letter-spacing:-.04em}.auth-cover p{font-size:14px;color:#e1f2e5;max-width:300px;margin:0}
+.auth-event{font-size:13px;color:#dbedda;border-top:1px solid #bde6bf44;padding-top:14px}.auth-event strong{font-size:16px;color:#f3cb80;display:block}
+.auth-form{display:flex;flex-direction:column;justify-content:center;padding:36px;color:#f3f6f2}.auth-form h2{font-size:29px;margin:0 0 4px}.auth-form p{font-size:14px;color:#b0c0b1;margin:0 0 19px}.auth-field{font-size:13px;color:#e2eae1;display:block;margin:8px 0 2px}.auth-form input{margin:5px 0 10px;background:#111914;color:#f4f7f2;border-color:#405345}.auth-form button{background:#81e79c;color:#142f20}.auth-form .secundario{background:transparent;color:#d8edda;border:1px solid #435847}.auth-form .auth-help{font-size:11px;margin:0 0 9px}.auth-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.auth-full{grid-column:1/-1}
+@media(min-width:1080px){#painelJogador:has(#inicioJogador:not(.aba-escondida)) {grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr)}#painelJogador #inicioJogador,#painelJogador #pagamentoJogador{grid-column:auto}#painelAdmin:has(#adicionarPagamentoAdmin:not(.aba-escondida)) #adicionarPagamentoAdmin,#painelAdmin:has(#adicionarPagamentoAdmin:not(.aba-escondida)) #pagamentosAdmin{grid-column:auto}#painelAdmin:has(#avisosAdmin:not(.aba-escondida)) #avisosAdmin,#painelAdmin:has(#avisosAdmin:not(.aba-escondida)) #avisosPublicadosAdmin{grid-column:auto}}
+@media(max-width:899px){body{padding:79px 14px 100px}.topo{height:61px;padding:0 14px;gap:9px}.logo{width:36px;height:36px;font-size:12px}.nome-site{font-size:12px}.topo .topo-direita button{font-size:11px;padding:7px 9px}.menu-inferior{top:auto;bottom:0;width:100%;height:auto;max-height:90px;flex-direction:row;justify-content:space-between;gap:2px;padding:6px 5px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--borda);overflow-x:auto;overflow-y:hidden}.menu-inferior button{width:auto;min-width:56px;flex:1 0 56px;flex-direction:column;justify-content:center;gap:4px;padding:7px 4px;min-height:55px;font-size:10px;text-align:center;border-left:0;border-bottom:3px solid transparent}.menu-inferior button.ativo{border-bottom-color:var(--verde-claro)}#menuAdmin{justify-content:flex-start}#painelJogador,#painelAdmin{grid-template-columns:minmax(0,1fr);gap:13px}.cabecalho-painel{padding:5px 1px 12px}.cabecalho-painel h2{font-size:25px}.card{padding:17px}.card h3{font-size:19px}.partida-capa{min-height:185px;padding:20px}.partida-capa h2{font-size:32px}.partida-capa h1{font-size:21px}.partida-conteudo{padding:16px}.contagem-item strong{font-size:23px}}
+@media(max-width:720px){body:has(#login:not(.oculto)),body:has(#cadastro:not(.oculto)){display:block;padding:14px 12px}.login-painel{max-width:460px;grid-template-columns:1fr}.auth-cover{min-height:auto;gap:20px;padding:23px}.auth-cover h1{font-size:28px}.auth-event{display:none}.auth-form{padding:26px 21px}.auth-fields{grid-template-columns:1fr}.auth-form input{font-size:16px}.auth-form h2{font-size:25px}.auth-brand{font-size:12px}.auth-mark{width:34px;height:34px;font-size:12px}}
+@media(max-width:380px){.topo .nome-site{font-size:10px}.topo .topo-direita button{font-size:10px}.times-grid{gap:6px}.time-sorteado h4{font-size:12px;padding:8px 6px}.time-sorteado li{font-size:12px}.time-sorteado ol{padding-left:23px}.atalhos{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 
-html{
-  scroll-behavior:smooth;
-  scroll-padding-top:25px;
-}
-
-body{
-  margin:0;
-  padding:20px 24px 45px;
-  min-height:100vh;
-  font-family:Arial,Helvetica,sans-serif;
-  color:var(--texto);
-  background:
-    radial-gradient(ellipse at 70% -10%,rgba(33,182,91,.16),transparent 42%),
-    radial-gradient(ellipse at 5% 80%,rgba(33,182,91,.055),transparent 35%),
-    var(--fundo);
-}
-
-button,input{font-family:inherit}
-button{-webkit-tap-highlight-color:transparent}
-
-button{
-  border:0;
-  cursor:pointer;
-  transition:transform .22s ease,filter .22s ease,box-shadow .22s ease;
-}
-
-button:hover{filter:brightness(1.08);transform:translateY(-2px)}
-button:active{transform:scale(.97)}
-button:focus-visible,input:focus-visible{
-  outline:2px solid var(--verde-brilho);
-  outline-offset:3px;
-}
-
-.container{
-  width:100%;
-  max-width:1160px;
-  margin:0 auto;
-}
-
-/* CABEÇALHO */
-
-.topo{
-  display:flex;
-  align-items:center;
-  gap:14px;
-  margin:0 0 8px;
-  padding:8px 0;
-}
-
-.logo{
-  width:52px;
-  height:52px;
-  flex-shrink:0;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  border-radius:17px;
-  font-size:27px;
-  background:linear-gradient(145deg,#43d77b,#087a37);
-  border:1px solid rgba(255,255,255,.15);
-  box-shadow:0 8px 26px rgba(33,182,91,.25);
-}
-
-.nome-site{
-  font-size:19px;
-  font-weight:900;
-  letter-spacing:.8px;
-}
-
-.subtitulo{
-  color:var(--texto2);
-  font-size:12px;
-  margin:0 0 20px 66px;
-  letter-spacing:.3px;
-}
-
-#status{
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  margin:0 0 20px;
-  padding:9px 14px;
-  border:1px solid var(--borda);
-  border-radius:30px;
-  background:rgba(21,53,34,.65);
-  color:var(--texto2);
-  font-size:11px;
-}
-
-#status:before{
-  content:"";
-  width:7px;
-  height:7px;
-  border-radius:50%;
-  background:var(--verde-claro);
-  box-shadow:0 0 10px var(--verde);
-}
-
-/* LOGIN E CADASTRO */
-
-.login-painel{
-  width:100%;
-  max-width:460px;
-  margin:35px auto;
-  padding:35px;
-  border:1px solid var(--borda);
-  border-radius:28px;
-  background:linear-gradient(145deg,rgba(21,53,34,.96),rgba(12,34,21,.98));
-  box-shadow:var(--sombra);
-  animation:entrada .5s ease both;
-}
-
-.login-painel h2{
-  margin:17px 0 10px;
-  font-size:27px;
-}
-
-.login-painel p{
-  color:var(--texto2);
-  font-size:13px;
-  line-height:1.6;
-}
-
-input{
-  display:block;
-  width:100%;
-  padding:15px 16px;
-  margin:10px 0;
-  border:1px solid rgba(255,255,255,.1);
-  border-radius:13px;
-  background:#eaf4ed;
-  color:#102018;
-  font-size:14px;
-  outline:none;
-  transition:.2s;
-}
-
-input::placeholder{color:#718477}
-input:focus{
-  border:2px solid var(--verde);
-  box-shadow:0 0 0 4px rgba(33,182,91,.12);
-}
-
-button{
-  width:100%;
-  padding:15px;
-  margin:7px 0;
-  border-radius:13px;
-  background:linear-gradient(135deg,#35d873,#159447);
-  color:white;
-  font-size:13px;
-  font-weight:800;
-  box-shadow:0 7px 18px rgba(21,148,71,.17);
-}
-
-.secundario{
-  background:rgba(255,255,255,.055);
-  border:1px solid rgba(255,255,255,.1);
-  color:#d8f5e1;
-  box-shadow:none;
-}
-
-.perigo{
-  background:linear-gradient(135deg,#d9364f,#9d1e35);
-  box-shadow:0 7px 18px rgba(217,54,79,.15);
-}
-
-/* PAINÉIS */
-
-.painel{
-  background:linear-gradient(145deg,rgba(21,53,34,.96),rgba(12,34,21,.98));
-  border:1px solid var(--borda);
-  padding:24px;
-  border-radius:var(--raio);
-  margin:16px 0;
-  box-shadow:var(--sombra);
-}
-
-.oculto{display:none!important}
-
-#painelJogador,#painelAdmin{
-  animation:entrada .45s ease both;
-}
-
-.cabecalho-painel{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
-  margin:10px 0 26px;
-  padding:8px 3px;
-  grid-column:1/-1;
-}
-
-.cabecalho-painel h2{
-  margin:8px 0 10px;
-  font-size:29px;
-  letter-spacing:-.8px;
-}
-
-.cabecalho-painel small{
-  display:block;
-  color:var(--texto2);
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:1.5px;
-}
-
-.icone-perfil{
-  width:62px;
-  height:62px;
-  flex-shrink:0;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  border-radius:21px;
-  background:linear-gradient(145deg,#24583a,#153622);
-  border:1px solid rgba(117,245,164,.2);
-  font-size:27px;
-  box-shadow:0 8px 25px rgba(0,0,0,.2);
-}
-
-.etiqueta{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  padding:8px 13px;
-  border-radius:30px;
-  background:rgba(33,182,91,.14);
-  color:var(--verde-brilho);
-  border:1px solid rgba(67,215,123,.2);
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:.8px;
-}
-
-.dourado{color:var(--dourado)!important}
-
-/* CARDS */
-
-.card{
-  position:relative;
-  min-width:0;
-  padding:21px;
-  margin:0;
-  border:1px solid var(--borda);
-  border-radius:20px;
-  background:linear-gradient(145deg,rgba(25,61,39,.96),rgba(16,43,27,.98));
-  box-shadow:0 9px 25px rgba(0,0,0,.13);
-  overflow-wrap:anywhere;
-  scroll-margin-top:25px;
-  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
-}
-
-.card:hover{
-  transform:translateY(-3px);
-  border-color:rgba(117,245,164,.27);
-  box-shadow:0 15px 30px rgba(0,0,0,.2);
-}
-
-.card h3{
-  margin:0 0 14px;
-  color:#edfff2;
-  font-size:16px;
-}
-
-.card p{
-  line-height:1.6;
-}
-
-.card.destaque{
-  position:relative;
-  overflow:hidden;
-  padding:29px 24px;
-  text-align:left;
-  background:
-    radial-gradient(circle at 90% 0%,rgba(67,215,123,.24),transparent 45%),
-    linear-gradient(145deg,#1c5734,#10311e);
-  border:1px solid rgba(67,215,123,.38);
-  box-shadow:0 15px 40px rgba(0,0,0,.22);
-}
-
-.card.destaque:before{
-  content:"";
-  position:absolute;
-  width:230px;
-  height:230px;
-  border:1px solid rgba(117,245,164,.1);
-  border-radius:50%;
-  right:-85px;
-  top:-115px;
-  pointer-events:none;
-}
-
-.card.destaque:after{
-  content:"";
-  position:absolute;
-  width:160px;
-  height:160px;
-  border:1px solid rgba(117,245,164,.07);
-  border-radius:50%;
-  right:-45px;
-  top:-70px;
-  pointer-events:none;
-}
-
-.card.destaque>*{position:relative;z-index:1}
-
-.card.destaque h2{
-  margin:19px 0 7px;
-  font-size:25px;
-}
-
-.card.destaque h1{
-  margin:8px 0;
-  color:var(--verde-brilho);
-  font-size:42px;
-  letter-spacing:-1.5px;
-}
-
-.card.destaque p{
-  color:var(--texto2);
-  font-size:13px;
-}
-
-#lembreteJogador,#lembreteAdmin{
-  display:inline-block;
-  margin-top:10px;
-  padding:10px 13px;
-  border-radius:12px;
-  background:rgba(5,22,12,.3);
-  color:#d9ffe5;
-  font-size:12px;
-  line-height:1.5;
-}
-
-/* CONTAGEM REGRESSIVA */
-
-.contagem{
-  display:flex;
-  gap:9px;
-  margin:20px 0 5px;
-}
-
-.contagem-item{
-  flex:1;
-  min-width:0;
-  padding:12px 5px;
-  border:1px solid rgba(117,245,164,.17);
-  border-radius:13px;
-  background:rgba(4,23,12,.27);
-  text-align:center;
-}
-
-.contagem-item strong{
-  display:block;
-  color:var(--verde-brilho);
-  font-size:23px;
-  font-weight:900;
-}
-
-.contagem-item small{
-  display:block;
-  margin-top:5px;
-  color:#b7d5c0;
-  font-size:9px;
-  text-transform:uppercase;
-  letter-spacing:1px;
-}
-
-/* PIX */
-
-.pix-valor{
-  color:var(--verde-brilho);
-  font-size:36px;
-  font-weight:900;
-  text-align:center;
-  margin:17px 0;
-  letter-spacing:-1px;
-}
-
-.pix-chave{
-  padding:15px;
-  margin:12px 0;
-  border:1px dashed rgba(117,245,164,.35);
-  border-radius:14px;
-  background:#0a1d11;
-  color:#fff;
-  font-size:13px;
-  text-align:center;
-  word-break:break-all;
-  line-height:1.6;
-}
-
-.pix-beneficiario{
-  margin:10px 0 18px;
-  color:var(--verde-brilho);
-  font-weight:bold;
-  text-align:center;
-}
-
-hr{
-  border:0;
-  border-top:1px solid rgba(255,255,255,.1);
-  margin:21px 0;
-}
-
-small{color:var(--texto2)}
-
-#resultadoPresenca{
-  min-height:20px;
-  color:var(--verde-brilho);
-  font-size:13px;
-  font-weight:bold;
-}
-
-.lista-vazia{
-  color:var(--texto2);
-  font-size:13px;
-  padding:8px 0;
-}
-
-.card .card{
-  margin:12px 0;
-  padding:15px;
-  border-radius:15px;
-  background:rgba(5,22,12,.3);
-  border:1px solid rgba(117,245,164,.09);
-  box-shadow:none;
-}
-
-.card .card:hover{transform:none}
-
-/* MENU */
-
-.menu-inferior{
-  position:fixed;
-  z-index:1000;
-  bottom:0;
-  left:0;
-  width:100%;
-  display:flex;
-  justify-content:space-around;
-  gap:5px;
-  padding:10px 8px calc(10px + env(safe-area-inset-bottom));
-  background:rgba(7,20,12,.94);
-  backdrop-filter:blur(22px);
-  -webkit-backdrop-filter:blur(22px);
-  border-top:1px solid rgba(117,245,164,.14);
-  box-shadow:0 -10px 30px rgba(0,0,0,.2);
-}
-
-.menu-inferior button{
-  flex:1;
-  max-width:110px;
-  margin:0;
-  padding:9px 3px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:5px;
-  border:1px solid transparent;
-  border-radius:14px;
-  background:transparent;
-  color:#819c89;
-  font-size:10px;
-  font-weight:700;
-  box-shadow:none;
-}
-
-.menu-inferior button span{font-size:20px}
-
-.menu-inferior button.ativo{
-  color:var(--verde-brilho);
-  background:rgba(33,182,91,.13);
-  border-color:rgba(67,215,123,.13);
-  animation:menuAtivo .25s ease;
-}
-
-.menu-inferior button:hover{box-shadow:none}
-.menu-inferior button:active{transform:scale(.95)}
-
-/* RODAPÉ */
-
-.rodape{
-  margin:35px 0 10px;
-  color:#668271;
-  font-size:10px;
-  letter-spacing:1px;
-  text-align:center;
-}
-
-/* ANIMAÇÕES */
-
-@keyframes entrada{
-  from{opacity:0;transform:translateY(13px)}
-  to{opacity:1;transform:translateY(0)}
-}
-
-@keyframes menuAtivo{
-  from{transform:scale(.92)}
-  to{transform:scale(1)}
-}
-
-@keyframes brilho{
-  0%,100%{box-shadow:0 0 0 rgba(33,182,91,0)}
-  50%{box-shadow:0 0 22px rgba(33,182,91,.13)}
-}
-
-.card.destaque{animation:brilho 5s ease-in-out infinite}
-
-/* COMPUTADOR: MENU LATERAL */
-
-@media(min-width:900px){
-  body{padding:25px 35px 40px 245px}
-
-  .container{max-width:1200px}
-
-  .topo{
-    position:fixed;
-    z-index:1100;
-    top:0;
-    left:0;
-    width:220px;
-    height:105px;
-    margin:0;
-    padding:25px 20px;
-    background:rgba(8,21,14,.96);
-    border-bottom:1px solid var(--borda);
-  }
-
-  .logo{
-    width:44px;
-    height:44px;
-    border-radius:14px;
-    font-size:23px;
-  }
-
-  .nome-site{
-    font-size:14px;
-    line-height:1.4;
-  }
-
-  .subtitulo{
-    position:fixed;
-    z-index:1101;
-    top:75px;
-    left:20px;
-    margin:0;
-    font-size:10px;
-  }
-
-  #status{margin:0 0 18px}
-
-  .menu-inferior{
-    top:105px;
-    bottom:0;
-    left:0;
-    width:220px;
-    padding:25px 14px;
-    display:flex;
-    flex-direction:column;
-    justify-content:flex-start;
-    gap:9px;
-    border-top:0;
-    border-right:1px solid var(--borda);
-    box-shadow:8px 0 30px rgba(0,0,0,.15);
-  }
-
-  .menu-inferior button{
-    width:100%;
-    max-width:none;
-    min-height:49px;
-    flex:none;
-    flex-direction:row;
-    justify-content:flex-start;
-    gap:13px;
-    padding:13px 15px;
-    border-radius:13px;
-    font-size:12px;
-    text-align:left;
-  }
-
-  .menu-inferior button span{font-size:18px}
-
-  .menu-inferior button.ativo{
-    border-color:rgba(67,215,123,.18);
-    background:linear-gradient(90deg,rgba(33,182,91,.2),rgba(33,182,91,.06));
-  }
-
-  .menu-inferior button.ativo:before{
-    content:"";
-    width:3px;
-    height:23px;
-    position:absolute;
-    left:14px;
-    border-radius:5px;
-    background:var(--verde-brilho);
-  }
-
-  #painelJogador,#painelAdmin{
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:18px;
-    align-items:start;
-  }
-
-  #painelJogador.oculto,#painelAdmin.oculto{display:none!important}
-
-  .cabecalho-painel{margin:5px 0 10px}
-
-  #inicioJogador,#inicioAdmin{grid-column:1/-1}
-
-  #presencaJogador,#pagamentoJogador{grid-column:auto}
-
-  #avisosJogadorCard{grid-column:1/-1}
-
-  #painelJogador>.perigo,
-  #painelAdmin>.perigo{
-    grid-column:1/-1;
-    max-width:220px;
-    justify-self:end;
-  }
-
-  #jogadoresAdmin,#pagamentosAdmin,
-  #adicionarPagamentoAdmin,#avisosAdmin,
-  #presencasAdmin,#avisosPublicadosAdmin{
-    grid-column:auto;
-  }
-
-  #inicioAdmin{grid-column:1/-1}
-
-  .card.destaque{
-    padding:34px;
-    min-height:240px;
-  }
-
-  .card.destaque h1{font-size:48px}
-
-  .rodape{text-align:right}
-}
-
-/* TELAS PEQUENAS */
-
-@media(max-width:899px){
-  body{padding:12px 15px 115px}
-  .container{margin:5px auto}
-  .cabecalho-painel h2{font-size:23px}
-}
-
-@media(max-width:480px){
-  body{padding:10px 12px 110px}
-  .nome-site{font-size:16px}
-  .logo{width:47px;height:47px}
-  .login-painel{padding:24px 18px;border-radius:22px}
-  .card{padding:17px;border-radius:18px}
-  .cabecalho-painel h2{font-size:21px}
-  .icone-perfil{width:52px;height:52px}
-  .card.destaque{padding:23px 17px}
-  .card.destaque h1{font-size:35px}
-  .pix-valor{font-size:32px}
-  .contagem{gap:6px}
-  .contagem-item{padding:10px 3px}
-  .contagem-item strong{font-size:20px}
-  .menu-inferior button{font-size:9px}
-}
-
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{
-    scroll-behavior:auto!important;
-    animation-duration:.01ms!important;
-    animation-iteration-count:1!important;
-    transition-duration:.01ms!important;
-  }
-}
-
-.configuracoes{grid-column:1/-1}
-.configuracoes h4{margin:22px 0 10px}
-.configuracoes label.campo{display:block;margin:12px 0 5px;font-size:13px;color:var(--texto2)}
-.configuracoes select{width:100%;padding:13px;border-radius:12px;background:var(--card2);color:var(--texto);border:1px solid var(--borda);font-size:15px}
-.configuracoes .linha-config{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid var(--borda);font-size:14px}
-.configuracoes input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#21b65b;margin:0}
-.configuracoes .foto-perfil{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:12px 0}
-.configuracoes .miniatura,.icone-perfil{overflow:hidden}
-.configuracoes .miniatura{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;background:var(--card2);font-size:32px}
-.miniatura img,.icone-perfil img{width:100%;height:100%;object-fit:cover;display:block}
-.configuracoes .foto-acoes{flex:1;min-width:160px}
-.configuracoes .ajuda-config{font-size:12px;color:var(--texto2);line-height:1.5}
-.configuracoes .retorno-config{font-size:13px;min-height:20px}
-.alerta-config{padding:13px 16px;margin:12px 0;background:var(--card);border:1px solid var(--borda);border-radius:15px;color:var(--texto)}
-body.tema-claro{
-  --fundo:#e8f4eb;--fundo2:#f3faf4;--painel:#f9fffa;--card:#fff;--card2:#e6f4e9;
-  --texto:#153422;--texto2:#486a55;--verde-brilho:#176d3b;--borda:rgba(21,80,44,.20);--sombra:0 12px 32px rgba(21,80,44,.12);
-  background:linear-gradient(145deg,#e8f4eb,#f3faf4);
-}
-body.tema-claro .menu-inferior{background:#f5fff7}
-body.tema-claro .menu-inferior button{color:#486a55}
-body.tema-claro .menu-inferior button.ativo{color:#176d3b}
-body.tema-claro .card.destaque{color:#f4fff7}
-body.tema-claro .card.destaque .etiqueta{color:#75f5a4}
-@media(max-width:480px){.menu-inferior{gap:1px;padding-left:3px;padding-right:3px}.menu-inferior button{min-width:0;padding:9px 1px;font-size:9px}}
-
-
-/* Sorteio de times */
-.sorteio-card{grid-column:1/-1}
-.sorteio-card textarea{display:block;width:100%;min-height:220px;resize:vertical;padding:14px;border:1px solid var(--borda);border-radius:14px;background:var(--card2);color:var(--texto);font:inherit;line-height:1.5}
-.sorteio-card .sorteio-ajuda{color:var(--texto2);font-size:13px;line-height:1.5}
-.sorteio-card .sorteio-status{min-height:18px;color:var(--texto2);font-size:13px;margin:12px 0}
-.sorteio-card .sorteio-acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sorteio-card .sorteio-acoes button{margin:0}
-.sorteio-card button:disabled{opacity:.48;cursor:not-allowed;transform:none}
-.times-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
-.time-sorteado{overflow:hidden;border-radius:16px;border:1px solid var(--borda);background:var(--card2);min-width:0}
-.time-sorteado h4{margin:0;padding:13px 12px;font-size:15px;color:#fff;background:var(--time-cor);display:flex;align-items:center;justify-content:space-between;gap:5px}
-.time-sorteado h4 small{font-size:11px;font-weight:normal;opacity:.9}
-.time-azul{--time-cor:#1755c9}
-.time-vermelho{--time-cor:#b91c35}
-.time-preto{--time-cor:#131313}
-.time-amarelo{--time-cor:#f4c52b}
-.time-amarelo h4{color:#201a05}
-.time-sorteado ol{margin:0;padding:12px 12px 12px 31px;color:var(--texto)}
-.time-sorteado li{padding:7px 0;overflow-wrap:anywhere;font-size:14px}
-.time-sorteado li+li{border-top:1px solid var(--borda)}
-.sorteio-contador{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 12px;font-size:13px;color:var(--texto2)}
-.sorteio-contador strong{color:var(--verde-brilho)}
-.sorteio-publicado{font-size:12px;color:var(--texto2);margin:8px 0}
-@media(max-width:480px){.times-grid{gap:8px}.time-sorteado h4{font-size:13px;padding:10px 8px}.time-sorteado ol{padding-left:26px;padding-right:8px}.time-sorteado li{font-size:12px}}
-@media(max-width:899px){#menuAdmin{justify-content:flex-start;overflow-x:auto}#menuAdmin button{flex:1 0 64px;min-width:64px}}
-
-.aba-escondida{display:none!important}
-@media(max-width:899px){#painelJogador > .card:not(.aba-escondida),#painelAdmin > .card:not(.aba-escondida){margin-bottom:14px}}
-@media(min-width:900px){#painelJogador > .card:not(.aba-escondida),#painelAdmin > .card:not(.aba-escondida){grid-column:1/-1}}
 </style>
 </head>
 
@@ -767,8 +79,8 @@ body.tema-claro .card.destaque .etiqueta{color:#75f5a4}
 <div class="container">
 
 <header class="topo">
-  <div class="logo">⚽</div>
-  <div class="nome-site">FUTEBOL SÓ AMIGOS</div>
+  <div class="logo" aria-label="FSA">FSA</div>
+  <div class="nome-site">FUTEBOL SÓ AMIGOS</div><div class="topo-direita"><button type="button" class="secundario" onclick="ativarNotificacoesPush()">Ativar notificações</button></div>
 </header>
 
 <p class="subtitulo">Nosso futebol, nossa resenha.</p>
@@ -776,32 +88,30 @@ body.tema-claro .card.destaque .etiqueta{color:#75f5a4}
 <p id="status">Entre na sua conta.</p>
 <div id="alertaPreferencias" class="alerta-config oculto" role="status" aria-live="polite"></div>
 
+
 <section id="login" class="login-painel">
-  <div style="text-align:center;margin-bottom:20px">
-    <span class="etiqueta">ÁREA DO JOGADOR</span>
-    <h2>Bem-vindo!</h2>
-    <p>Entre para acompanhar os jogos e pagamentos.</p>
-  </div>
-
-  <input id="emailLogin" type="email" placeholder="Seu e-mail">
-  <input id="senhaLogin" type="password" placeholder="Sua senha">
-  <button onclick="entrar()">Entrar na conta</button>
-  <button class="secundario" onclick="mostrarCadastro()">Criar minha conta</button>
-</section>
-
+<aside class="auth-cover"><div class="auth-brand"><span class="auth-mark" aria-hidden="true">FSA</span><span>FUTEBOL SÓ AMIGOS</span></div><div><h1>A pelada começa aqui.</h1><p>Organize a pelada, confirme sua presença e acompanhe o próximo jogo.</p></div><div class="auth-event"><strong>Quinta-feira · 20h às 21h</strong>R$ 10,00 por jogador</div></aside>
+<div class="auth-form"><h2>Entre na sua conta</h2><p>Acesse o painel da sua pelada.</p>
+<form onsubmit="event.preventDefault();entrar()">
+<label class="auth-field" for="emailLogin">E-mail</label><input id="emailLogin" type="email" autocomplete="email" required placeholder="nome@email.com">
+<label class="auth-field" for="senhaLogin">Senha</label><input id="senhaLogin" type="password" autocomplete="current-password" required placeholder="Sua senha">
+<button type="submit">Entrar</button>
+<button type="button" class="secundario" onclick="mostrarCadastro()">Criar minha conta</button>
+</form></div></section>
 <section id="cadastro" class="login-painel oculto">
-  <div style="text-align:center;margin-bottom:20px">
-    <span class="etiqueta">NOVO JOGADOR</span>
-    <h2>Criar conta</h2>
-    <p>Faça seu cadastro para participar.</p>
-  </div>
-
-  <input id="nomeCadastro" placeholder="Seu nome">
-  <input id="emailCadastro" type="email" placeholder="Seu e-mail">
-  <input id="senhaCadastro" type="password" placeholder="Crie uma senha">
-  <button onclick="cadastrar()">Cadastrar</button>
-  <button class="secundario" onclick="mostrarLogin()">Voltar ao login</button>
-</section>
+<aside class="auth-cover"><div class="auth-brand"><span class="auth-mark" aria-hidden="true">FSA</span><span>FUTEBOL SÓ AMIGOS</span></div><div><h1>A pelada começa aqui.</h1><p>Organize a pelada, confirme sua presença e acompanhe o próximo jogo.</p></div><div class="auth-event"><strong>Quinta-feira · 20h às 21h</strong>R$ 10,00 por jogador</div></aside>
+<div class="auth-form"><h2>Crie sua conta</h2><p>Cadastre-se para participar da próxima pelada.</p>
+<form onsubmit="event.preventDefault();cadastrar()">
+<div class="auth-fields">
+<div class="auth-full"><label class="auth-field" for="nomeCadastro">Nome completo</label><input id="nomeCadastro" autocomplete="name" required maxlength="80" placeholder="Seu nome completo"></div>
+<div class="auth-full"><label class="auth-field" for="emailCadastro">E-mail</label><input id="emailCadastro" type="email" autocomplete="email" required placeholder="nome@email.com"></div>
+<div><label class="auth-field" for="telefoneCadastro">Telefone</label><input id="telefoneCadastro" type="tel" autocomplete="tel-national" required maxlength="22" placeholder="(91) 99999-9999"></div>
+<div><label class="auth-field" for="timeCadastro">Time de coração</label><input id="timeCadastro" autocomplete="off" required maxlength="60" placeholder="Seu time"></div>
+<div class="auth-full"><label class="auth-field" for="senhaCadastro">Senha</label><input id="senhaCadastro" type="password" autocomplete="new-password" required minlength="6" placeholder="Crie uma senha"><p class="auth-help">No mínimo 6 caracteres.</p></div>
+</div>
+<button type="submit">Cadastrar</button>
+<button type="button" class="secundario" onclick="mostrarLogin()">Já tenho uma conta</button>
+</form></div></section>
 
 <section id="painelJogador" class="oculto">
 
@@ -815,23 +125,15 @@ body.tema-claro .card.destaque .etiqueta{color:#75f5a4}
   </div>
 
   <div class="card destaque" id="inicioJogador">
-    <span class="etiqueta">⚽ PRÓXIMA PARTIDA</span>
-    <h2>QUINTA-FEIRA</h2>
-    <h1>20h às 21h</h1>
-    <p>Lembrete às 18h</p>
-
-    <div class="contagem" id="contadorJogador">
-      <div class="contagem-item"><strong>--</strong><small>Dias</small></div>
-      <div class="contagem-item"><strong>--</strong><small>Horas</small></div>
-      <div class="contagem-item"><strong>--</strong><small>Minutos</small></div>
-      <div class="contagem-item"><strong>--</strong><small>Segundos</small></div>
-    </div>
-
+  <div class="partida-capa"><div><span class="etiqueta">PRÓXIMA PELADA</span><h2>Quinta-feira</h2><h1>20h – 21h</h1><p>R$ 10,00 por jogador</p></div></div>
+  <div class="partida-conteudo"><h3>Contagem para o jogo</h3>
+    <div class="contagem" id="contadorJogador"><div class="contagem-item"><strong>--</strong><small>Dias</small></div><div class="contagem-item"><strong>--</strong><small>Horas</small></div><div class="contagem-item"><strong>--</strong><small>Minutos</small></div><div class="contagem-item"><strong>--</strong><small>Segundos</small></div></div>
     <div id="lembreteJogador"></div>
-  </div>
+    <div class="atalhos"><button onclick="abrirAba('presencaJogador')">Confirmar presença</button><button class="secundario" onclick="abrirAba('sorteioJogador')">Ver times</button><button class="secundario" onclick="abrirAba('avisosJogadorCard')">Avisos</button><button class="secundario" onclick="abrirAba('configJogador')">Meu perfil</button></div>
+  </div></div>
 
   <div class="card" id="presencaJogador">
-    <h3>⚽ Confirmar presença</h3>
+    <h3>Confirmar presença</h3>
     <p style="color:var(--texto2);font-size:13px">
       Confirme que você vai participar do próximo futebol.
     </p>
@@ -840,14 +142,14 @@ body.tema-claro .card.destaque .etiqueta{color:#75f5a4}
   </div>
 
   <div class="card" id="pagamentoJogador">
-    <h3>💰 Meu pagamento</h3>
+    <h3>Meu pagamento</h3>
 
     <p style="color:var(--texto2);font-size:13px">Valor do futebol:</p>
     <div class="pix-valor">R$ 10,00</div>
 
     <hr>
 
-    <h3>🔑 Pagamento via Pix</h3>
+    <h3>Pagamento via Pix</h3>
     <p style="color:var(--texto2);text-align:center;font-size:13px">Beneficiário:</p>
     <div class="pix-beneficiario">Sandro V B Pereira</div>
 
@@ -863,13 +165,13 @@ body.tema-claro .card.destaque .etiqueta{color:#75f5a4}
 
     <hr>
 
-    <h3>📄 Situação dos pagamentos</h3>
+    <h3>Situação dos pagamentos</h3>
     <div id="meusPagamentos"></div>
   </div>
 
 
   <div class="card sorteio-card" id="sorteioJogador">
-    <h3>⚽ Sorteio dos times</h3>
+    <h3>Sorteio dos times</h3>
     <p class="sorteio-ajuda">Confira os quatro times publicados pelo administrador.</p>
     <p class="sorteio-publicado" id="dataSorteioJogador" role="status">Aguardando resultado.</p>
     <div id="timesJogador" class="times-grid" aria-live="polite"></div>
@@ -877,13 +179,13 @@ body.tema-claro .card.destaque .etiqueta{color:#75f5a4}
   </div>
 
   <div class="card" id="avisosJogadorCard">
-    <h3>📢 Avisos</h3>
+    <h3>Avisos</h3>
     <div id="avisosJogador"></div>
   </div>
 
 
   <div class="card configuracoes" id="configJogador">
-    <h3>⚙️ Configurações</h3>
+    <h3>Configurações</h3>
     <form onsubmit="event.preventDefault(); salvarConfiguracoes('Jogador')">
       <h4>Meu perfil</h4>
       <div class="foto-perfil">
@@ -926,41 +228,33 @@ body.tema-claro .card.destaque .etiqueta{color:#75f5a4}
   </div>
 
   <div class="card destaque" id="inicioAdmin">
-    <span class="etiqueta">⚽ PRÓXIMA PARTIDA</span>
-    <h2>QUINTA-FEIRA</h2>
-    <h1>20h às 21h</h1>
-    <p>Lembrete às 18h</p>
-
-    <div class="contagem" id="contadorAdmin">
-      <div class="contagem-item"><strong>--</strong><small>Dias</small></div>
-      <div class="contagem-item"><strong>--</strong><small>Horas</small></div>
-      <div class="contagem-item"><strong>--</strong><small>Minutos</small></div>
-      <div class="contagem-item"><strong>--</strong><small>Segundos</small></div>
-    </div>
-
+  <div class="partida-capa"><div><span class="etiqueta">PRÓXIMA PELADA</span><h2>Quinta-feira</h2><h1>20h – 21h</h1><p>R$ 10,00 por jogador</p></div></div>
+  <div class="partida-conteudo"><h3>Contagem para o jogo</h3>
+    <div class="contagem" id="contadorAdmin"><div class="contagem-item"><strong>--</strong><small>Dias</small></div><div class="contagem-item"><strong>--</strong><small>Horas</small></div><div class="contagem-item"><strong>--</strong><small>Minutos</small></div><div class="contagem-item"><strong>--</strong><small>Segundos</small></div></div>
     <div id="lembreteAdmin"></div>
-  </div>
+    <div class="atalhos"><button onclick="abrirAba('presencasAdmin')">Ver presenças</button><button class="secundario" onclick="abrirAba('sorteioAdmin')">Sortear times</button><button class="secundario" onclick="abrirAba('pagamentosAdmin')">Pagamentos</button><button class="secundario" onclick="abrirAba('avisosAdmin')">Publicar aviso</button></div>
+  </div></div>
 
   <div class="card" id="jogadoresAdmin">
-    <h3>👥 Jogadores cadastrados</h3>
+    <h3>Jogadores cadastrados</h3>
     <div id="listaJogadores"></div>
   </div>
 
   <div class="card" id="adicionarPagamentoAdmin">
-    <h3>💰 Adicionar pagamento</h3>
+    <h3>Adicionar pagamento</h3>
     <input id="jogadorPagamento" placeholder="ID do jogador">
     <input id="valorPagamento" type="number" step="0.01" value="10.00">
     <button onclick="adicionarPagamento()">Adicionar pagamento</button>
   </div>
 
   <div class="card" id="pagamentosAdmin">
-    <h3>📄 Gerenciar pagamentos</h3>
+    <h3>Gerenciar pagamentos</h3>
     <div id="listaPagamentos"></div>
   </div>
 
 
   <div class="card sorteio-card" id="sorteioAdmin">
-    <h3>⚽ Sorteio dos times</h3>
+    <h3>Sorteio dos times</h3>
     <p class="sorteio-ajuda">Digite ou cole exatamente 20 nomes, um por linha. Use sobrenomes quando houver nomes iguais. O sorteio divide os jogadores em quatro times de cinco.</p>
     <label for="nomesSorteio">Lista de jogadores</label>
     <textarea id="nomesSorteio" rows="10" maxlength="2020" placeholder="Nome do jogador 1&#10;Nome do jogador 2&#10;Nome do jogador 3" oninput="atualizarListaSorteio()"></textarea>
@@ -978,25 +272,25 @@ body.tema-claro .card.destaque .etiqueta{color:#75f5a4}
   </div>
 
   <div class="card" id="avisosAdmin">
-    <h3>📢 Publicar aviso</h3>
+    <h3>Publicar aviso</h3>
     <input id="tituloAviso" placeholder="Título do aviso">
     <input id="mensagemAviso" placeholder="Mensagem">
     <button onclick="publicarAviso()">Publicar aviso</button>
   </div>
 
   <div class="card" id="presencasAdmin">
-    <h3>👥 Presenças confirmadas</h3>
+    <h3>Presenças confirmadas</h3>
     <div id="listaPresencas"></div>
   </div>
 
   <div class="card" id="avisosPublicadosAdmin">
-    <h3>📢 Avisos publicados</h3>
+    <h3>Avisos publicados</h3>
     <div id="listaAvisosAdmin"></div>
   </div>
 
 
   <div class="card configuracoes" id="configAdmin">
-    <h3>⚙️ Configurações</h3>
+    <h3>Configurações</h3>
     <form onsubmit="event.preventDefault(); salvarConfiguracoes('Admin')">
       <h4>Meu perfil</h4>
       <div class="foto-perfil">
@@ -1028,39 +322,39 @@ body.tema-claro .card.destaque .etiqueta{color:#75f5a4}
 </section>
 
 <nav id="menuJogador" class="menu-inferior oculto">
-  <button class="ativo" onclick="irPara('inicioJogador',this)">
-    <span>🏠</span>Início
+  <button class="ativo" data-aba="inicioJogador" onclick="irPara('inicioJogador',this)">
+    <span aria-hidden="true">⌂</span>Início
   </button>
-  <button onclick="irPara('presencaJogador',this)">
-    <span>⚽</span>Presença
+  <button data-aba="presencaJogador" onclick="irPara('presencaJogador',this)">
+    <span aria-hidden="true">↔</span>Presença
   </button>
-  <button onclick="irPara('sorteioJogador',this);carregarSorteio()">
-    <span>⚽</span>Sorteio
+  <button data-aba="sorteioJogador" onclick="irPara('sorteioJogador',this);carregarSorteio()">
+    <span aria-hidden="true">↔</span>Sorteio
   </button>
-  <button onclick="irPara('avisosJogadorCard',this)">
-    <span>📢</span>Avisos
+  <button data-aba="avisosJogadorCard" onclick="irPara('avisosJogadorCard',this)">
+    <span aria-hidden="true">▤</span>Avisos
   </button>
-  <button onclick="irPara('configJogador',this)"><span>⚙️</span>Config. </button>
+  <button data-aba="configJogador" onclick="irPara('configJogador',this)"><span aria-hidden="true">⚙</span>Perfil</button>
 </nav>
 
 <nav id="menuAdmin" class="menu-inferior oculto">
-  <button class="ativo" onclick="irPara('inicioAdmin',this)">
-    <span>🏠</span>Início
+  <button class="ativo" data-aba="inicioAdmin" onclick="irPara('inicioAdmin',this)">
+    <span aria-hidden="true">⌂</span>Início
   </button>
-  <button onclick="irPara('jogadoresAdmin',this)">
-    <span>👥</span>Jogadores
+  <button data-aba="jogadoresAdmin" onclick="irPara('jogadoresAdmin',this)">
+    <span aria-hidden="true">◎</span>Jogadores
   </button>
-  <button onclick="irPara('pagamentosAdmin',this)">
-    <span>💰</span>Pagamentos
+  <button data-aba="pagamentosAdmin" onclick="irPara('pagamentosAdmin',this)">
+    <span aria-hidden="true">$</span>Pagamentos
   </button>
-  <button onclick="irPara('presencasAdmin',this)">
-    <span>⚽</span>Presenças
+  <button data-aba="presencasAdmin" onclick="irPara('presencasAdmin',this)">
+    <span aria-hidden="true">↔</span>Presenças
   </button>
-  <button onclick="irPara('sorteioAdmin',this);carregarSorteio()"><span>⚽</span>Sorteio</button>
-  <button onclick="irPara('avisosAdmin',this)">
-    <span>📢</span>Avisos
+  <button data-aba="sorteioAdmin" onclick="irPara('sorteioAdmin',this);carregarSorteio()"><span aria-hidden="true">↔</span>Sorteio</button>
+  <button data-aba="avisosAdmin" onclick="irPara('avisosAdmin',this)">
+    <span aria-hidden="true">▤</span>Avisos
   </button>
-  <button onclick="irPara('configAdmin',this)"><span>⚙️</span>Config. </button>
+  <button data-aba="configAdmin" onclick="irPara('configAdmin',this)"><span aria-hidden="true">⚙</span>Perfil</button>
 </nav>
 
 <div class="rodape">
@@ -1116,6 +410,7 @@ function irPara(id,botao){
  botao.closest('nav').querySelectorAll('button').forEach(b=>{b.classList.toggle('ativo',b===botao);if(b===botao)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  window.scrollTo({top:0,behavior:'instant'});
 }
+function abrirAba(id){const menu=document.querySelector("nav:not(.oculto)"); const botao=menu && Array.from(menu.querySelectorAll("button[data-aba]")).find(b=>b.dataset.aba===id); if(botao)botao.click();}
 function abrirInicio(tipo){irPara('inicio'+tipo,document.querySelector('#menu'+tipo+' button'));}
 
 
@@ -1173,8 +468,12 @@ async function cadastrar(){
   const nome = document.getElementById("nomeCadastro").value.trim();
   const email = document.getElementById("emailCadastro").value.trim();
   const senha = document.getElementById("senhaCadastro").value;
+  const telefone = document.getElementById("telefoneCadastro").value.trim();
+  const time_coracao = document.getElementById("timeCadastro").value.trim();
+  const digitos = telefone.replace(/\D/g, "");
+  if(![10,11,12,13].includes(digitos.length)) return alert("Informe um telefone com DDD.");
 
-  if(!nome || !email || !senha)
+  if(!nome || !email || !senha || !telefone || !time_coracao)
     return alert("Preencha todos os campos.");
 
   if(senha.length < 6)
@@ -1183,7 +482,7 @@ async function cadastrar(){
   const {data,error} = await banco.auth.signUp({
     email,
     password:senha,
-    options:{data:{nome}}
+    options:{data:{nome,telefone,time_coracao}}
   });
 
   if(error) return alert("Erro no cadastro: "+error.message);
@@ -1859,9 +1158,7 @@ if ("serviceWorker" in navigator) {
     });
 }
 </script>
-<button onclick="ativarNotificacoesPush()" style="position:fixed;top:15px;right:15px;z-index:99999;width:auto;display:block!important;">
-  Ativar notificações
-</button>
+
 
 <script>
 async function ativarNotificacoesPush() {
