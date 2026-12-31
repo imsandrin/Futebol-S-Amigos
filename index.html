@@ -99,6 +99,7 @@ body:has(#login:not(.oculto)) .topo,body:has(#cadastro:not(.oculto)) .topo{displ
 .participante-edicao details summary{cursor:pointer;padding:10px 0;color:var(--texto)}
 .aviso-acoes{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}.aviso-acao{width:auto;min-height:38px;margin:0;padding:8px 13px;font-size:13px}.aviso-contagem{font-size:13px;color:var(--texto2);margin-right:auto}.aviso-reacao.reagiu{border-color:#75f5a4;background:rgba(49,176,94,.18);color:var(--texto)}
 .sorteio-pagos-cabecalho{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}.sorteio-pagos-cabecalho h4{margin:0}.sorteio-pagos-lista{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}.sorteio-pagos-lista button{width:auto;max-width:100%;margin:0;padding:9px 12px;min-height:38px;font-size:13px;overflow-wrap:anywhere}.sorteio-pagos-lista button[aria-pressed="true"]{opacity:1;background:rgba(49,176,94,.15);color:var(--verde-claro);border:1px solid var(--verde-claro)}
+.forma-pagamento-escolha{display:flex;gap:8px;margin:8px 0 12px}.forma-pagamento-escolha button{flex:1;margin:0}.forma-pagamento-escolha button[aria-pressed="true"]{border-color:var(--verde-claro);color:var(--verde-claro)}.pagamento-controles{margin-top:10px}.pagamento-controles select{margin:5px 0 10px}
 </style>
 </head>
 
@@ -178,7 +179,13 @@ body:has(#login:not(.oculto)) .topo,body:has(#cadastro:not(.oculto)) .topo{displ
 
     <hr>
 
-    <h3>Pagamento via Pix</h3>
+    <h3>Forma de pagamento</h3>
+    <div class="forma-pagamento-escolha">
+      <button type="button" class="secundario" id="escolherPix" aria-pressed="true" onclick="mostrarFormaPagamento('pix')">Pix</button>
+      <button type="button" class="secundario" id="escolherDinheiro" aria-pressed="false" onclick="mostrarFormaPagamento('dinheiro')">Dinheiro</button>
+    </div>
+    <div id="instrucoesPix">
+    <h4>Pagamento via Pix</h4>
     <p style="color:var(--texto2);text-align:center;font-size:13px">Beneficiário:</p>
     <div class="pix-beneficiario">Sandro V B Pereira</div>
 
@@ -191,6 +198,9 @@ body:has(#login:not(.oculto)) .topo,body:has(#cadastro:not(.oculto)) .topo{displ
     </div>
 
     <button onclick="copiarPix()">📋 Copiar chave Pix</button>
+    </div>
+    <div id="instrucoesDinheiro" hidden><p>Você pode pagar em espécie diretamente ao administrador no dia do futebol.</p></div>
+    <p class="sorteio-ajuda">O pagamento será confirmado pelo administrador após o recebimento.</p>
 
     <hr>
 
@@ -283,6 +293,8 @@ body:has(#login:not(.oculto)) .topo,body:has(#cadastro:not(.oculto)) .topo{displ
     <select id="tipoPagamento" onchange="ajustarTipoPagamento()"><option value="futebol">Futebol — R$ 10,00 por jogo</option><option value="confraternizacao">Confraternização — R$ 20,00 por mês</option></select>
     <div id="mesPagamentoGrupo" hidden><label for="mesPagamento">Mês de referência</label><input id="mesPagamento" type="month"></div>
     <label for="valorPagamento">Valor (R$)</label><input id="valorPagamento" type="number" step="0.01" min="0.01" value="10.00">
+    <label for="formaPagamentoAdmin">Forma de pagamento</label>
+    <select id="formaPagamentoAdmin"><option value="">A definir</option><option value="pix">Pix</option><option value="dinheiro">Dinheiro</option></select>
     <button onclick="adicionarPagamento()">Adicionar pagamento</button>
   </div>
 
@@ -714,6 +726,7 @@ async function carregarJogador(){
       <div class="card">
         <strong>${rotuloPagamento(p)}</strong><br>
          Valor: ${formatarValorPagamento(p.valor)}<br>
+        Forma: ${rotuloFormaPagamento(p.forma_pagamento)}<br>
         Situação:
         <strong style="color:${p.pago?'#75f5a4':'#f0c44f'}">
           ${p.pago?"Pago":"Pendente"}
@@ -749,7 +762,7 @@ async function carregarAdmin(){
 
   const {data:pagamentos,error:erroPagamentos} = await banco
     .from("pagamentos")
-    .select("id,jogador_id,valor,pago,tipo,mes_referencia")
+    .select("id,jogador_id,valor,pago,tipo,mes_referencia,forma_pagamento")
     .order("id",{ascending:false});
 
   const {data:presencas,error:erroPresencas} = await banco
@@ -776,9 +789,7 @@ async function carregarAdmin(){
         <strong style="color:${p.pago?'#75f5a4':'#f0c44f'}">
           ${p.pago?"Pago":"Pendente"}
         </strong>
-        <div class="aviso-acoes"><button class="secundario aviso-acao" onclick="alternarPagamento(${p.id},${!p.pago})">
-          Marcar como ${p.pago?"pendente":"pago"}
-        </button><button class="perigo aviso-acao" data-id="${escapar(p.id)}" onclick="excluirRegistroAdmin(this,'pagamentos')">Excluir pagamento</button></div>
+        ${controlesPagamento(p)}
       </div>
     `).join("") : "Nenhum pagamento cadastrado para os jogadores confirmados.";
 
@@ -830,7 +841,7 @@ function renderizarParticipantes(){
       <p>${erroHistoricoParticipantes ? "Histórico indisponível" : pendentes.length+" pagamento(s) pendente(s) · "+formatarValorPagamento(pendentes.reduce((s,p)=>s+Number(p.valor||0),0))}</p>
       ${j.ativo ? `<button onclick="pagamentoDoParticipante('${id}')">Adicionar pagamento</button>` : ""}
       <details><summary>Histórico de pagamentos (${pagamentos.length})</summary>
-      ${erroHistoricoParticipantes ? "Erro ao carregar." : pagamentos.length ? pagamentos.map(p=>`<div class="card"><strong>${rotuloPagamento(p)}</strong><br>${formatarValorPagamento(p.valor)} · ${p.pago?"Pago":"Pendente"}<button class="secundario" onclick="alternarPagamento(${p.id},${!p.pago})">Marcar como ${p.pago?"pendente":"pago"}</button><button type="button" class="perigo" data-id="${escapar(p.id)}" onclick="excluirRegistroAdmin(this,'pagamentos')">Excluir pagamento</button></div>`).join("") : "Nenhum pagamento cadastrado."}</details>
+      ${erroHistoricoParticipantes ? "Erro ao carregar." : pagamentos.length ? pagamentos.map(p=>`<div class="card"><strong>${rotuloPagamento(p)}</strong><br>${formatarValorPagamento(p.valor)} · ${p.pago?"Pago":"Pendente"}${controlesPagamento(p)}</div>`).join("") : "Nenhum pagamento cadastrado."}</details>
       ${j.is_admin ? "" : `<button class="secundario" onclick="alterarParticipante('${id}',${!j.ativo})">${j.ativo?"Remover da lista":"Reativar participante"}</button>`}
       <button class="secundario" onclick="this.closest('details.participante-linha').open=false">Fechar edição</button>
       </div>
@@ -860,6 +871,26 @@ function pagamentoDoParticipante(id){
   document.getElementById("tipoPagamento").focus();
 }
 
+function mostrarFormaPagamento(forma){
+  const pix=forma==="pix";
+  document.getElementById("instrucoesPix").hidden=!pix;
+  document.getElementById("instrucoesDinheiro").hidden=pix;
+  document.getElementById("escolherPix").setAttribute("aria-pressed",String(pix));
+  document.getElementById("escolherDinheiro").setAttribute("aria-pressed",String(!pix));
+}
+function rotuloFormaPagamento(forma){
+  return forma==="pix"?"Pix":forma==="dinheiro"?"Dinheiro":"Não informada";
+}
+function controlesPagamento(p){
+  const id=escapar(p.id);
+  return `<div class="pagamento-controles" data-id="${id}">
+    <label>Forma de pagamento<select class="pagamento-forma" aria-label="Forma de pagamento"><option value="">Não informada</option><option value="pix" ${p.forma_pagamento==="pix"?"selected":""}>Pix</option><option value="dinheiro" ${p.forma_pagamento==="dinheiro"?"selected":""}>Dinheiro</option></select></label>
+    <div class="aviso-acoes">
+    ${p.pago?`<button type="button" class="secundario aviso-acao" onclick="salvarFormaPagamento(this)">Salvar forma</button>`:""}
+    <button type="button" class="secundario aviso-acao" onclick="alternarPagamento(this,${!p.pago})">Marcar como ${p.pago?"pendente":"pago"}</button>
+    <button type="button" class="perigo aviso-acao" data-id="${id}" onclick="excluirRegistroAdmin(this,'pagamentos')">Excluir pagamento</button></div>
+  </div>`;
+}
 function formatarValorPagamento(valor){
   return Number(valor||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 }
@@ -883,18 +914,20 @@ async function adicionarPagamento(){
   const jogadorId = document.getElementById("jogadorPagamento").value;
   const tipo = document.getElementById("tipoPagamento").value;
   const mes = document.getElementById("mesPagamento").value;
+  const forma=document.getElementById("formaPagamentoAdmin").value || null;
   const valor = tipo==="confraternizacao" ? 20 : Number(document.getElementById("valorPagamento").value);
   if(!jogadorId || !Number.isFinite(valor) || valor<=0)
     return alert("Selecione um jogador e informe um valor válido.");
   if(tipo==="confraternizacao" && !/^\d{4}-\d{2}$/.test(mes))
     return alert("Informe o mês da confraternização.");
   const {error} = await banco.from("pagamentos").insert({
-    jogador_id:jogadorId, valor, pago:false, tipo,
+    jogador_id:jogadorId, valor, pago:false, tipo, forma_pagamento:forma,
     mes_referencia:tipo==="confraternizacao" ? mes+"-01" : null
   });
   if(error) return alert(error.code==="23505" ? "Já existe uma mensalidade de confraternização para esse jogador nesse mês." : "Erro: "+error.message);
   alert("Pagamento adicionado!");
   document.getElementById("jogadorPagamento").value="";
+  document.getElementById("formaPagamentoAdmin").value="";
   await carregarAdmin();
 }
 
@@ -912,15 +945,31 @@ async function excluirRegistroAdmin(botao,tabela){
   finally{botao.disabled=false;}
 }
 
-async function alternarPagamento(id,pago){
-  const {error} = await banco
-    .from("pagamentos")
-    .update({pago})
-    .eq("id",id);
-
-  if(error) return alert("Erro ao atualizar: "+error.message);
-
-  await carregarAdmin();
+async function alternarPagamento(botao,pago){
+  if(!perfilAtual?.is_admin || botao.disabled) return;
+  const card=botao.closest(".pagamento-controles");
+  const forma=card.querySelector(".pagamento-forma").value;
+  if(pago && !["pix","dinheiro"].includes(forma)) return alert("Selecione Pix ou dinheiro antes de confirmar o recebimento.");
+  botao.disabled=true;
+  try{
+    const {data,error}=await banco.from("pagamentos").update({pago,...(pago?{forma_pagamento:forma}:{})}).eq("id",card.dataset.id).select("id");
+    if(error||!data?.length) return alert("Não foi possível atualizar o pagamento.");
+    await carregarAdmin();
+  }catch{alert("Não foi possível atualizar o pagamento.");}
+  finally{botao.disabled=false;}
+}
+async function salvarFormaPagamento(botao){
+  if(!perfilAtual?.is_admin || botao.disabled) return;
+  const card=botao.closest(".pagamento-controles");
+  const forma=card.querySelector(".pagamento-forma").value;
+  if(!["pix","dinheiro"].includes(forma)) return alert("Selecione Pix ou dinheiro.");
+  botao.disabled=true;
+  try{
+    const {data,error}=await banco.from("pagamentos").update({forma_pagamento:forma}).eq("id",card.dataset.id).select("id");
+    if(error||!data?.length) return alert("Não foi possível salvar a forma de pagamento.");
+    await carregarAdmin();
+  }catch{alert("Não foi possível salvar a forma de pagamento.");}
+  finally{botao.disabled=false;}
 }
 
 
