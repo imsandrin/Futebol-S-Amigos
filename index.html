@@ -82,6 +82,21 @@ body:has(#login:not(.oculto)) .topo,body:has(#cadastro:not(.oculto)) .topo{displ
 .auth-mark{width:104px;height:104px;flex:0 0 104px;border-radius:14px;border:2px solid #efc46e}
 .auth-brand span:last-child{line-height:1.4;max-width:155px}
 @media(max-width:720px){.auth-mark{width:70px;height:70px;flex-basis:70px;border-radius:10px}.auth-brand{gap:12px}}
+
+/* Lista compacta de participantes */
+#listaJogadores{border:1px solid var(--borda);border-radius:12px;overflow:hidden}
+.participante-linha{margin:0;border:0;border-bottom:1px solid var(--borda);background:var(--card)}
+.participante-linha:last-child{border-bottom:0}
+.participante-resumo{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:8px 14px;cursor:pointer;list-style:none}
+.participante-resumo::-webkit-details-marker{display:none}
+.participante-resumo::marker{content:""}
+.participante-nome{font-weight:650;overflow-wrap:anywhere;min-width:0}
+.participante-lapis{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:9px;border:1px solid var(--borda);color:var(--verde-claro);background:var(--fundo2);font-size:24px;line-height:1}
+.participante-resumo:hover .participante-lapis,.participante-linha[open]>.participante-resumo .participante-lapis{color:#112619;background:var(--verde-claro)}
+.participante-resumo:focus-visible{outline:2px solid var(--verde-claro);outline-offset:-3px}
+.participante-edicao{padding:12px 14px 16px;border-top:1px solid var(--borda);background:var(--fundo2)}
+.participante-edicao details{margin:12px 0}
+.participante-edicao details summary{cursor:pointer;padding:10px 0;color:var(--texto)}
 </style>
 </head>
 
@@ -798,12 +813,14 @@ function renderizarParticipantes(){
   document.getElementById("resumoParticipantes").textContent=erroParticipantesAdmin ? "" : ativos+" ativos · "+(participantesAdmin.length-ativos)+" removidos";
   if(erroParticipantesAdmin){lista.textContent="Erro ao carregar participantes.";return;}
   const filtrados=participantesAdmin.filter(j=>(filtro==="todos" || (filtro==="ativos" ? j.ativo : !j.ativo)) && (j.nome+" "+j.cargo).toLocaleLowerCase("pt-BR").includes(busca));
+  const abertos=new Set(Array.from(lista.querySelectorAll("details.participante-linha[open]")).map(d=>d.dataset.participante));
   lista.innerHTML=filtrados.length ? filtrados.map(j=>{
     const id=escapar(j.id);
     const pagamentos=pagamentosParticipantesAdmin.filter(p=>p.jogador_id===j.id);
     const pendentes=pagamentos.filter(p=>!p.pago);
-    return `<div class="card">
-      <strong>${escapar(j.nome)}</strong>
+    return `<details class="participante-linha" data-participante="${id}" ${abertos.has(j.id)?"open":""}>
+      <summary class="participante-resumo" aria-label="Editar ${escapar(j.nome)}"><span class="participante-nome">${escapar(j.nome)}</span><span class="participante-lapis" aria-hidden="true">✎</span></summary>
+      <div class="participante-edicao">
       <p>${j.is_admin ? "Administrador do site · " : ""}${j.ativo ? "Ativo" : "Removido da lista"} · ${escapar(j.cargo)}</p>
       <label for="cargo-${id}">Cargo no clube</label>
       <input id="cargo-${id}" maxlength="60" value="${escapar(j.cargo)}" list="cargosClube">
@@ -813,7 +830,9 @@ function renderizarParticipantes(){
       <details><summary>Histórico de pagamentos (${pagamentos.length})</summary>
       ${erroHistoricoParticipantes ? "Erro ao carregar." : pagamentos.length ? pagamentos.map(p=>`<div class="card"><strong>${rotuloPagamento(p)}</strong><br>${formatarValorPagamento(p.valor)} · ${p.pago?"Pago":"Pendente"}<button class="secundario" onclick="alternarPagamento(${p.id},${!p.pago})">Marcar como ${p.pago?"pendente":"pago"}</button></div>`).join("") : "Nenhum pagamento cadastrado."}</details>
       ${j.is_admin ? "" : `<button class="secundario" onclick="alterarParticipante('${id}',${!j.ativo})">${j.ativo?"Remover da lista":"Reativar participante"}</button>`}
-    </div>`;
+      <button class="secundario" onclick="this.closest('details.participante-linha').open=false">Fechar edição</button>
+      </div>
+    </details>`;
   }).join("") : "Nenhum participante encontrado.";
 }
 async function salvarCargoParticipante(id){
