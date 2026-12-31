@@ -97,6 +97,7 @@ body:has(#login:not(.oculto)) .topo,body:has(#cadastro:not(.oculto)) .topo{displ
 .participante-edicao{padding:12px 14px 16px;border-top:1px solid var(--borda);background:var(--fundo2)}
 .participante-edicao details{margin:12px 0}
 .participante-edicao details summary{cursor:pointer;padding:10px 0;color:var(--texto)}
+.aviso-acoes{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}.aviso-acao{width:auto;min-height:38px;margin:0;padding:8px 13px;font-size:13px}.aviso-contagem{font-size:13px;color:var(--texto2);margin-right:auto}.aviso-reacao.reagiu{border-color:#75f5a4;background:rgba(49,176,94,.18);color:var(--texto)}
 </style>
 </head>
 
@@ -446,6 +447,7 @@ function irPara(id,botao){
  painel.querySelectorAll(':scope > .perigo').forEach(c=>c.classList.toggle('aba-escondida',!id.startsWith('config')));
  botao.closest('nav').querySelectorAll('button').forEach(b=>{b.classList.toggle('ativo',b===botao);if(b===botao)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  window.scrollTo({top:0,behavior:'instant'});
+ if(id==="avisosAdmin" || id==="avisosJogadorCard") carregarAvisos(id==="avisosAdmin");
 }
 function abrirAba(id){const menu=document.querySelector("nav:not(.oculto)"); const botao=menu && Array.from(menu.querySelectorAll("button[data-aba]")).find(b=>b.dataset.aba===id); if(botao)botao.click();}
 function abrirInicio(tipo){irPara('inicio'+tipo,document.querySelector('#menu'+tipo+' button'));}
@@ -532,16 +534,8 @@ async function cadastrar(){
 
   usuarioAtual = data.user;
 
-  const {error:erroPerfil} = await banco.from("profiles").insert({
-    id:usuarioAtual.id,
-    nome:nome,
-    is_admin:false
-  });
-
-  if(erroPerfil)
-    return alert("Conta criada, mas não foi possível criar o perfil. Avise o administrador.");
-
-  await carregarPainel();
+  // O perfil já é criado automaticamente pelo trigger do Supabase.
+  if(await carregarPainel()) alert("Conta criada com sucesso!");
 }
 
 async function carregarPainel(){
@@ -590,6 +584,7 @@ async function carregarPainel(){
   verificarAlertas();
   await carregarSorteio();
   mensagem("Conectado.");
+  return true;
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
@@ -703,19 +698,7 @@ async function carregarJogador(){
       </div>
     `).join("") : "Nenhum pagamento cadastrado.";
 
-  const {data:avisos,error:erroAvisos} = await banco
-    .from("avisos")
-    .select("*")
-    .order("criado_em",{ascending:false});
-
-  document.getElementById("avisosJogador").innerHTML =
-    erroAvisos ? "Erro ao carregar avisos." :
-    avisos.length ? avisos.map(a=>`
-      <div class="card">
-        <strong>${escapar(a.titulo)}</strong>
-        <p>${escapar(a.mensagem)}</p>
-      </div>
-    `).join("") : "Nenhum aviso publicado.";
+  await carregarAvisos(false);
 }
 
 let participantesAdmin = [];
@@ -789,19 +772,7 @@ async function carregarAdmin(){
       `;
     }).join("") : "Nenhuma presença registrada.";
 
-  const {data:avisos,error:erroAvisos} = await banco
-    .from("avisos")
-    .select("*")
-    .order("criado_em",{ascending:false});
-
-  document.getElementById("listaAvisosAdmin").innerHTML =
-    erroAvisos ? "Erro ao carregar avisos." :
-    avisos.length ? avisos.map(a=>`
-      <div class="card">
-        <strong>${escapar(a.titulo)}</strong>
-        <p>${escapar(a.mensagem)}</p>
-      </div>
-    `).join("") : "Nenhum aviso publicado.";
+  await carregarAvisos(true);
 }
 
 function renderizarParticipantes(){
@@ -905,6 +876,62 @@ async function alternarPagamento(id,pago){
   if(error) return alert("Erro ao atualizar: "+error.message);
 
   await carregarAdmin();
+}
+
+
+const versoesAvisos = {admin:0,jogador:0};
+async function carregarAvisos(admin){
+  if(!usuarioAtual || !perfilAtual || admin!==!!perfilAtual.is_admin) return;
+  const uid=usuarioAtual.id;
+  const tipo=admin?"admin":"jogador";
+  const versao=++versoesAvisos[tipo];
+  const lista=document.getElementById(admin?"listaAvisosAdmin":"avisosJogador");
+  const {data:avisos,error}=await banco.from("avisos").select("id,titulo,mensagem,criado_em").order("criado_em",{ascending:false});
+  if(usuarioAtual?.id!==uid || versao!==versoesAvisos[tipo]) return;
+  if(error){lista.textContent="Erro ao carregar avisos.";return;}
+  if(!avisos.length){lista.textContent="Nenhum aviso publicado.";return;}
+  const {data:reacoes,error:erroReacoes}=await banco.from("aviso_reacoes").select("aviso_id,jogador_id").in("aviso_id",avisos.map(a=>a.id));
+  if(usuarioAtual?.id!==uid || versao!==versoesAvisos[tipo]) return;
+  const totais=new Map();
+  const minhas=new Set();
+  for(const r of reacoes||[]){
+    const id=String(r.aviso_id);
+    totais.set(id,(totais.get(id)||0)+1);
+    if(r.jogador_id===uid) minhas.add(id);
+  }
+  lista.innerHTML=avisos.map(a=>{
+    const id=escapar(String(a.id));
+    const reagiu=minhas.has(String(a.id));
+    const controle=admin
+      ? `<span class="aviso-contagem">${erroReacoes?"Reações indisponíveis":"👍 "+(totais.get(String(a.id))||0)}</span><button type="button" class="perigo aviso-acao" onclick="excluirAviso(this)" data-aviso="${id}">Excluir aviso</button>`
+      : `<button type="button" class="secundario aviso-acao aviso-reacao ${reagiu?"reagiu":""}" aria-pressed="${reagiu}" onclick="reagirAviso(this)" data-aviso="${id}" ${erroReacoes?"disabled":""}>${erroReacoes?"Reações indisponíveis":(reagiu?"👍 Curtido":"👍 Curtir")}</button>`;
+    return `<div class="card"><strong>${escapar(a.titulo)}</strong><p>${escapar(a.mensagem)}</p><div class="aviso-acoes">${controle}</div></div>`;
+  }).join("");
+}
+async function reagirAviso(botao){
+  if(!usuarioAtual || !perfilAtual || perfilAtual.is_admin || botao.disabled) return;
+  const id=botao.dataset.aviso, uid=usuarioAtual.id;
+  const reagiu=botao.getAttribute("aria-pressed")==="true";
+  botao.disabled=true;
+  try{
+    const {error}=reagiu
+      ? await banco.from("aviso_reacoes").delete().eq("aviso_id",id).eq("jogador_id",uid)
+      : await banco.from("aviso_reacoes").insert({aviso_id:id,jogador_id:uid});
+    if(error) {alert("Não foi possível salvar a reação. Tente novamente.");return;}
+    await carregarAvisos(false);
+  }catch{alert("Não foi possível salvar a reação. Tente novamente.");}
+  finally{botao.disabled=false;}
+}
+async function excluirAviso(botao){
+  if(!usuarioAtual || !perfilAtual?.is_admin || botao.disabled) return;
+  if(!confirm("Excluir este aviso para todos os participantes? Esta ação não pode ser desfeita.")) return;
+  botao.disabled=true;
+  try{
+    const {data,error}=await banco.from("avisos").delete().eq("id",botao.dataset.aviso).select("id");
+    if(error || !data?.length){alert("Não foi possível excluir o aviso.");return;}
+    await carregarAvisos(true);
+  }catch{alert("Não foi possível excluir o aviso.");}
+  finally{botao.disabled=false;}
 }
 
 async function publicarAviso(){
