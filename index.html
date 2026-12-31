@@ -156,6 +156,8 @@ body:has(#login:not(.oculto)) .topo,body:has(#cadastro:not(.oculto)) .topo{displ
 
     <p style="color:var(--texto2);font-size:13px">Valor do futebol:</p>
     <div class="pix-valor">R$ 10,00</div>
+    <p style="color:var(--texto2);font-size:13px">Confraternização de fim de ano (mensal):</p>
+    <div class="pix-valor">R$ 20,00</div>
 
     <hr>
 
@@ -252,8 +254,12 @@ body:has(#login:not(.oculto)) .topo,body:has(#cadastro:not(.oculto)) .topo{displ
 
   <div class="card" id="adicionarPagamentoAdmin">
     <h3>Adicionar pagamento</h3>
-    <input id="jogadorPagamento" placeholder="ID do jogador">
-    <input id="valorPagamento" type="number" step="0.01" value="10.00">
+    <label for="jogadorPagamento">Jogador</label>
+    <select id="jogadorPagamento"><option value="">Selecione o jogador</option></select>
+    <label for="tipoPagamento">Tipo de pagamento</label>
+    <select id="tipoPagamento" onchange="ajustarTipoPagamento()"><option value="futebol">Futebol — R$ 10,00 por jogo</option><option value="confraternizacao">Confraternização — R$ 20,00 por mês</option></select>
+    <div id="mesPagamentoGrupo" hidden><label for="mesPagamento">Mês de referência</label><input id="mesPagamento" type="month"></div>
+    <label for="valorPagamento">Valor (R$)</label><input id="valorPagamento" type="number" step="0.01" min="0.01" value="10.00">
     <button onclick="adicionarPagamento()">Adicionar pagamento</button>
   </div>
 
@@ -667,7 +673,8 @@ async function carregarJogador(){
     erroPagamentos ? "Erro ao carregar pagamentos." :
     pagamentos.length ? pagamentos.map(p=>`
       <div class="card">
-        <strong>Valor: R$ ${Number(p.valor||0).toFixed(2)}</strong><br>
+        <strong>${rotuloPagamento(p)}</strong><br>
+         Valor: ${formatarValorPagamento(p.valor)}<br>
         Situação:
         <strong style="color:${p.pago?'#75f5a4':'#f0c44f'}">
           ${p.pago?"Pago":"Pendente"}
@@ -698,6 +705,11 @@ async function carregarAdmin(){
     .order("nome");
 
   const listaDeJogadores = jogadores || [];
+  const seletorJogador = document.getElementById("jogadorPagamento");
+  const selecionado = seletorJogador.value;
+  seletorJogador.replaceChildren(new Option(erroJogadores ? "Erro ao carregar jogadores" : "Selecione o jogador", ""));
+  listaDeJogadores.forEach(j => seletorJogador.add(new Option(j.nome || "Perfil sem nome", j.id)));
+  if(listaDeJogadores.some(j => j.id === selecionado)) seletorJogador.value = selecionado;
 
   document.getElementById("listaJogadores").innerHTML =
     erroJogadores ? "Erro ao carregar jogadores. Verifique as permissões." :
@@ -711,15 +723,16 @@ async function carregarAdmin(){
 
   const {data:pagamentos,error:erroPagamentos} = await banco
     .from("pagamentos")
-    .select("id,jogador_id,valor,pago,profiles(nome)")
+    .select("id,jogador_id,valor,pago,tipo,mes_referencia")
     .order("id",{ascending:false});
 
   document.getElementById("listaPagamentos").innerHTML =
     erroPagamentos ? "Erro ao carregar pagamentos." :
     pagamentos.length ? pagamentos.map(p=>`
       <div class="card">
-        <strong>${escapar(p.profiles?.nome||"Jogador")}</strong><br>
-        Valor: R$ ${Number(p.valor||0).toFixed(2)}<br>
+        <strong>${escapar(listaDeJogadores.find(j=>j.id===p.jogador_id)?.nome || (erroJogadores ? "Erro ao consultar perfil" : "Perfil não encontrado"))}</strong><br>
+        ${rotuloPagamento(p)}<br>
+        Valor: ${formatarValorPagamento(p.valor)}<br>
         Situação:
         <strong style="color:${p.pago?'#75f5a4':'#f0c44f'}">
           ${p.pago?"Pago":"Pendente"}
@@ -768,25 +781,41 @@ async function carregarAdmin(){
     `).join("") : "Nenhum aviso publicado.";
 }
 
+function formatarValorPagamento(valor){
+  return Number(valor||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+}
+function rotuloPagamento(p){
+  if(p.tipo!=="confraternizacao") return "Futebol";
+  const mes = p.mes_referencia ? p.mes_referencia.slice(5,7)+"/"+p.mes_referencia.slice(0,4) : "";
+  return "Confraternização"+(mes ? " — "+escapar(mes) : "");
+}
+function ajustarTipoPagamento(){
+  const confra = document.getElementById("tipoPagamento").value === "confraternizacao";
+  const valor = document.getElementById("valorPagamento");
+  valor.value = confra ? "20.00" : "10.00";
+  valor.readOnly = confra;
+  document.getElementById("mesPagamentoGrupo").hidden = !confra;
+  if(confra && !document.getElementById("mesPagamento").value){
+    const agora = new Date();
+    document.getElementById("mesPagamento").value = agora.getFullYear()+"-"+String(agora.getMonth()+1).padStart(2,"0");
+  }
+}
 async function adicionarPagamento(){
-  const jogadorId = document.getElementById("jogadorPagamento").value.trim();
-  const valor = Number(document.getElementById("valorPagamento").value);
-
-  if(!jogadorId || !valor || valor<=0)
-    return alert("Informe o ID e um valor válido.");
-
+  const jogadorId = document.getElementById("jogadorPagamento").value;
+  const tipo = document.getElementById("tipoPagamento").value;
+  const mes = document.getElementById("mesPagamento").value;
+  const valor = tipo==="confraternizacao" ? 20 : Number(document.getElementById("valorPagamento").value);
+  if(!jogadorId || !Number.isFinite(valor) || valor<=0)
+    return alert("Selecione um jogador e informe um valor válido.");
+  if(tipo==="confraternizacao" && !/^\d{4}-\d{2}$/.test(mes))
+    return alert("Informe o mês da confraternização.");
   const {error} = await banco.from("pagamentos").insert({
-    jogador_id:jogadorId,
-    valor,
-    pago:false
+    jogador_id:jogadorId, valor, pago:false, tipo,
+    mes_referencia:tipo==="confraternizacao" ? mes+"-01" : null
   });
-
-  if(error) return alert("Erro: "+error.message);
-
+  if(error) return alert(error.code==="23505" ? "Já existe uma mensalidade de confraternização para esse jogador nesse mês." : "Erro: "+error.message);
   alert("Pagamento adicionado!");
   document.getElementById("jogadorPagamento").value="";
-  document.getElementById("valorPagamento").value="10.00";
-
   await carregarAdmin();
 }
 
